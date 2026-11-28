@@ -145,9 +145,9 @@
     "generic_page": "Pagina"
   },
   "public": {
-    "heroEyebrow": "Piattaforma gestionale",
+    "heroEyebrow": "A better way to work",
     "heroTitle": "Il tuo lavoro,<br></br>in un unico spazio.",
-    "heroDescription": "Gestisci relazioni, processi, documenti e operatività quotidiana con un’unica piattaforma."
+    "heroDescription": "Organizza clienti, fornitori, prodotti, documenti e processi aziendali in un'unica piattaforma. Meno frammentazione, più controllo sul lavoro quotidiano."
   },
   "metadata": {
     "title": "Metadata",
@@ -155,7 +155,7 @@
     "updatedAt": "Ultima modifica",
     "id": "Codice Identificativo"
   },
-  "appDescription": "Gestione aziendale",
+  "appDescription": "A better way to work",
   "info": "Informazioni",
   "company": "Azienda",
   "contact": "Contatto",

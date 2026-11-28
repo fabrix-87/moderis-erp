@@ -56,6 +56,13 @@ export const MAX_PRODUCT_IMAGE_UPLOAD_FILES = 5;
 /** Maximum size in bytes of an individual product image file. */
 export const MAX_PRODUCT_IMAGE_UPLOAD_FILE_BYTES = 5 * 1024 * 1024;
 
+/** Mapping between supported product image MIME types and normalized storage extensions. */
+export const PRODUCT_IMAGE_MIME_EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+} as const;
+
 export type ProductType = (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
 export type ProductCondition = (typeof PRODUCT_CONDITION)[keyof typeof PRODUCT_CONDITION];
 export type ProductStatus = (typeof PRODUCT_STATUS)[keyof typeof PRODUCT_STATUS];
@@ -63,3 +70,9 @@ export type ProductVisibility = (typeof PRODUCT_VISIBILITY)[keyof typeof PRODUCT
 export type ProductRedirectType = (typeof PRODUCT_REDIRECT_TYPE)[keyof typeof PRODUCT_REDIRECT_TYPE];
 export type ProductPackStockType = (typeof PRODUCT_PACK_STOCK_TYPE)[keyof typeof PRODUCT_PACK_STOCK_TYPE];
 export type ProductOutOfStockType = (typeof PRODUCT_OUT_OF_STOCK_TYPE)[keyof typeof PRODUCT_OUT_OF_STOCK_TYPE];
+
+/** Normalized storage extension for a supported product image MIME type. */
+export type ProductImageMimeExtension = (typeof PRODUCT_IMAGE_MIME_EXTENSIONS)[keyof typeof PRODUCT_IMAGE_MIME_EXTENSIONS];
+
+/** Supported product image MIME type. */
+export type ProductImageMimeType = keyof typeof PRODUCT_IMAGE_MIME_EXTENSIONS;

@@ -21,4 +21,6 @@ export { updateProductVariant } from "./update-product-variant";
 export { deleteProductVariant } from "./delete-product-variant";
 
 // images
+export * from "./product-image-storage";
+export * from "./product-image-storage-client";
 export { listProductImages } from "./get-product-images";

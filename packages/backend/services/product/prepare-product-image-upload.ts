@@ -17,6 +17,7 @@ export type PreparedProductImageUpload = {
   tenantId: string;
   productId: string;
   variantId: string | undefined;
+  /** Whether the first uploaded image may become the product cover. Variant uploads never assign a product cover. */
   assignCoverToFirstImage: boolean;
   images: PreparedProductImage[];
 };
@@ -27,10 +28,7 @@ type ProductWithVariant = ProductCoverLookup & {
   variants: { id: string }[];
 };
 
-type ProductLookupResult =
-  | ProductWithoutVariant
-  | ProductWithVariant
-  | null;
+type ProductLookupResult = ProductWithoutVariant | ProductWithVariant | null;
 
 type FindProduct = (query: Prisma.ProductFindFirstArgs) => Promise<ProductLookupResult>;
 
@@ -95,7 +93,7 @@ export async function prepareProductImageUpload(
     throw new NotFoundError("Variante non trovata");
   }
 
-  const assignCoverToFirstImage = product.images.length === 0;
+  const assignCoverToFirstImage = !isVariantUpload && product.images.length === 0;
 
   const images: PreparedProductImage[] = [];
 

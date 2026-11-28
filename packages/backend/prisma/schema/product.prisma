@@ -139,10 +139,13 @@ model ProductImage {
 
   /// Optional assignment fallback to bind a specific image to a single variant attribute subset.
   variantId String?         @map("variant_id")
-  // MATCH SIMPLE: when variantId is NULL this FK is skipped
   variant   ProductVariant? @relation(fields: [tenantId, productId, variantId], references: [tenantId, productId, id], onDelete: Cascade, onUpdate: Cascade)
 
-  imageUrl  String  @map("image_url") @db.VarChar(500)
+  imageUrl   String @map("image_url") @db.VarChar(500)
+
+  /// Internal MinIO object key, globally unique and required for deletion and compensation.
+  storageKey String @unique @map("storage_key") @db.VarChar(500)
+
   imageType String  @default("extra") @map("image_type") @db.VarChar(20)
   position  Int     @default(0)
   isCover   Boolean @default(false) @map("is_cover")

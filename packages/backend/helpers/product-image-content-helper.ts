@@ -1,22 +1,21 @@
 import { BadRequestError } from "@/utils/app-error-utils";
+import { ProductImageMimeExtension, ProductImageMimeType } from "@mini-erp/shared";
 
 const mimeByFormat = {
-  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
 } as const;
 
-type ProductImageFormat = keyof typeof mimeByFormat;
-
 /** Image metadata detected from the uploaded file header. */
 export type ProductImageMetadata = {
-  format: ProductImageFormat;
-  mimeType: (typeof mimeByFormat)[ProductImageFormat];
+  format: ProductImageMimeExtension;
+  mimeType: ProductImageMimeType;
   width: number;
   height: number;
 };
 
-function isAllowedImageFormat(format: string): format is ProductImageFormat {
+function isAllowedImageFormat(format: string): format is ProductImageMimeExtension {
   return Object.hasOwn(mimeByFormat, format);
 }
 
