@@ -183,7 +183,7 @@ The built output is an ESM bundle consumed directly by `packages/backend` and
 
 ## 🔗 See Also
 
-- [Mini-ERP — Root README](https://github.com/fabrix-87/mini-erp#readme)
+- [Moderis-ERP — Root README](https://github.com/fabrix-87/mini-erp#readme)
 - [packages/backend](https://github.com/fabrix-87/mini-erp/tree/main/packages/backend)
 - [packages/frontend](https://github.com/fabrix-87/mini-erp/tree/main/packages/frontend)
 

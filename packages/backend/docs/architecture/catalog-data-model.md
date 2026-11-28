@@ -1,6 +1,6 @@
 # Catalog Data Model — Architecture
 
-This document describes the data architecture of the Catalog module in Mini-ERP,
+This document describes the data architecture of the Catalog module in Moderis-ERP,
 covering Product, ProductVariant, Category, Attribute, and their interconnections.
 
 ---

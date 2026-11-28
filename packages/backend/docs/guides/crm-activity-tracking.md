@@ -1,6 +1,6 @@
 # Activity Tracking Guide
 
-This guide explains how Activities work in the Mini-ERP CRM. Activities represent all
+This guide explains how Activities work in the Moderis-ERP CRM. Activities represent all
 interactions and tasks associated with Leads, Customers, Contacts, and Opportunities.
 
 ---

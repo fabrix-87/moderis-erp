@@ -1,6 +1,6 @@
 # Attribute Management Guide
 
-This guide describes how the Attribute module works in Mini-ERP, covering
+This guide describes how the Attribute module works in Moderis-ERP, covering
 attribute groups, individual attribute values, multilingual translations,
 and their assignment to product variants.
 

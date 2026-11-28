@@ -1,4 +1,4 @@
-# 🖥️ Mini-ERP — Frontend
+# 🖥️ Moderis-ERP — Frontend
 
 ### Enterprise-Grade React Application · Next.js 16 · React 19 · TypeScript 5
 
@@ -9,7 +9,7 @@
 [![TanStack Query](https://img.shields.io/badge/TanStack_Query-v5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-latest-000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
 
-> Production-oriented frontend package of the Mini-ERP monorepo.  
+> Production-oriented frontend package of the Moderis-ERP monorepo.  
 > A modular, component-first Next.js application covering CRM, admin, sales, and dashboard modules —  
 > designed with the architecture standards expected in senior frontend engineering roles.
 
@@ -247,6 +247,6 @@ Key conventions enforced across the codebase:
 
 ---
 
-*Part of the [Mini-ERP](https://github.com/fabrix-87/mini-erp) open-source project — released under [AGPLv3](../../LICENSE).*
+*Part of the [Moderis-ERP](https://github.com/fabrix-87/mini-erp) open-source project — released under [AGPLv3](../../LICENSE).*
 
 ```

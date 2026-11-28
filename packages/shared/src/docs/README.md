@@ -1,4 +1,4 @@
-# 📦 Istruzioni per il Packaging Shared del Mini-ERP
+# 📦 Istruzioni per il Packaging Shared del Moderis-ERP
 
 ## Contesto del Progetto
 

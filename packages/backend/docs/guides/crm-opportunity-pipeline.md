@@ -1,6 +1,6 @@
 # Opportunity Pipeline Guide
 
-This guide explains how to manage sales Opportunities in the Mini-ERP CRM, from lead
+This guide explains how to manage sales Opportunities in the Moderis-ERP CRM, from lead
 qualification through to won or lost deals.
 
 ---

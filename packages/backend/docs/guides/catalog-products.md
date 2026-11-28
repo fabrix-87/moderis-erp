@@ -1,6 +1,6 @@
 # Product Catalogue Guide
 
-This guide describes the Product module in Mini-ERP: product structure, variants,
+This guide describes the Product module in Moderis-ERP: product structure, variants,
 images, pricing, stock fields, soft delete, and relationships to other modules.
 
 ---

@@ -1,4 +1,4 @@
-# 🏢 Mini-ERP
+# 🏢 Moderis-ERP
 
 ### Enterprise Resource Planning System — Full-Stack, Not yet Production-Ready
 
@@ -18,7 +18,7 @@
 
 ## 🎯 Project Overview
 
-Mini-ERP is a **self-built, production-oriented ERP system** developed to apply and showcase
+Moderis-ERP is a **self-built, production-oriented ERP system** developed to apply and showcase
 advanced full-stack engineering skills. It covers the full spectrum of a real enterprise
 application: a multi-module REST API, async job queues, real-time WebSockets, S3-compatible file
 storage, caching, and a polished React frontend — all wired together in a well-structured Bun

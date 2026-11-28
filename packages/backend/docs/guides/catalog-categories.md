@@ -1,6 +1,6 @@
 # Category Management Guide
 
-This guide explains how the Category module works in Mini-ERP, including the
+This guide explains how the Category module works in Moderis-ERP, including the
 hierarchical tree structure, multilingual support, and product assignment.
 
 ---

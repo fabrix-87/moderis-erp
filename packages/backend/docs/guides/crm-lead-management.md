@@ -1,6 +1,6 @@
 # Lead Management Guide
 
-This guide describes how the Lead module works in the Mini-ERP CRM, covering the full lifecycle
+This guide describes how the Lead module works in the Moderis-ERP CRM, covering the full lifecycle
 from creation to conversion or loss.
 
 ---

@@ -1,6 +1,6 @@
 # CRM Data Model — Architecture
 
-This document describes the data architecture of the CRM module in Mini-ERP,
+This document describes the data architecture of the CRM module in Moderis-ERP,
 covering the Lead, Activity, and Opportunity models and their relationships.
 
 ---
