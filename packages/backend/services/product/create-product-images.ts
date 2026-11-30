@@ -10,9 +10,10 @@ import {
   type PreparedProductImageUpload,
 } from "./prepare-product-image-upload";
 import { InternalServerError } from "@/utils/app-error-utils";
-import type { ProductImageMimeType, UploadProductImagesInput } from "@mini-erp/shared";
+import type { UploadProductImagesInput } from "@mini-erp/shared";
 import { createMinioS3Client, getMinioConfig } from "@/config/minio-config";
 import { createMinioProductImageStorageClient } from "./product-image-storage-client";
+import { runSerializableTransaction } from "@/utils/serializable-transaction-utils";
 
 /** A product image persisted after a successful upload. */
 export type CreatedProductImage = {
@@ -35,24 +36,6 @@ export type CreateProductImagesDependencies = {
   prepareProductImageUpload: typeof prepareProductImageUpload;
   productImageStorage: ProductImageStorage;
 };
-
-/**
- * Creates the default product image storage dependencies.
- * @returns Production dependencies for the product image upload service.
- */
-export function createDefaultProductImageDependencies(): CreateProductImagesDependencies {
-  const productImageStorage = createProductImageStorage(
-    // The concrete MinIO configuration and Bun client are injected by the caller.
-    // This keeps the service testable and avoids a hidden runtime dependency.
-    undefined as never,
-    undefined as never,
-  );
-
-  return {
-    prepareProductImageUpload,
-    productImageStorage,
-  };
-}
 
 /**
  * Creates the production MinIO-backed product image storage.
@@ -128,13 +111,13 @@ async function persistProductImages(
   prepared: PreparedProductImageUpload,
   uploadedImages: readonly UploadedProductImage[],
 ): Promise<CreateProductImagesResult> {
-  return prisma.$transaction(async (tx) => {
+  return runSerializableTransaction(prisma, async (tx) => {
     const product = await tx.product.findFirst({
       where: withSoftDelete(withTenantScope(prepared.tenantId, { id: prepared.productId })),
       select: {
         id: true,
         images: {
-          where: { isCover: true },
+          where: { isCover: true, variantId: null },
           select: { id: true },
           take: 1,
         },

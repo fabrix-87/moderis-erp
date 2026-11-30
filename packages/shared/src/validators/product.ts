@@ -349,7 +349,9 @@ export const createProductImageSchema = z
     isCover: z.boolean().default(false),
   })
   .strict();
-export const updateProductImageSchema = z.object(productImageBaseShape).partial().strict();
+export const updateProductImageSchema = z.object(productImageBaseShape).pick({
+  position: true,
+});
 export const productImageIdSchema = z.object({
   id: productImageIdBaseSchema,
   productId: productIdBaseSchema,

@@ -14,10 +14,9 @@ import {
   sendSuccess,
 } from "@/utils/response-utils";
 
-import {
+import type {
   CreateManufacturerInput,
   CreateProductCategoryInput,
-  CreateProductImageInput,
   CreateProductInput,
   CreateProductVariantInput,
   CreateProductTranslationInput,
@@ -34,6 +33,7 @@ import {
   ProductIdLanguageIdParam,
   UpdateProductTranslationInput,
   ProductVariantDetailParams,
+  UploadProductImagesInput,
 } from "@mini-erp/shared";
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
@@ -61,7 +61,10 @@ import {
   updateProductVariant,
   deleteProductVariant,
   listProductImages,
+  deleteProductImage,
+  updateProductImage,
 } from "@/services/product";
+import { createProductImages } from "@/services/product/create-product-images";
 
 // ============================================================================
 // PRODUCTS - CRUD Operations
@@ -298,48 +301,55 @@ export const getProductImages = async (c: Context<AppBindings>): Promise<Respons
 };
 
 /**
- * @desc    Crea un'immagine
- * @route   POST /api/products/:id/images
- * @access  Private (Admin, Product Manager)
+ * Uploads and persists original images for a product or one of its variants.
+ * @route POST /api/products/:id/images
+ * @access Private (product:create or product:manage)
  */
-export const createImage = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const imageData = getValidatedBody<CreateProductImageInput>(c);
+export async function createImage(c: Context<AppBindings>): Promise<Response> {
   const tenantId = getRequiredTenantId(c);
+  const { id } = getValidatedParams<{ id: string }>(c);
+  const input = getValidatedBody<UploadProductImagesInput>(c);
 
-  const product = await prisma.product.findUnique({ where: { id } });
-  if (!product) throw new NotFoundError("Prodotto non trovato");
+  const result = await createProductImages(tenantId, id, input);
 
-  const image = {};
-
-  return sendCreated(c, image, "Immagine aggiunta con successo");
-};
+  return sendCreated(c, {
+    productId: result.productId,
+    variantId: result.variantId,
+    images: result.images.map(({ id, isCover, publicUrl, mimeType }) => ({
+      id,
+      isCover,
+      imageUrl: publicUrl,
+      mimeType,
+    })),
+  });
+}
 
 /**
- * @desc    Aggiorna un'immagine
- * @route   PUT /api/products/:productId/images/:id
- * @access  Private (Admin, Product Manager)
+ * Updates the display position of a product image.
+ * @route PUT /api/products/:productId/images/:id
+ * @access Private (product:update or product:manage)
  */
-export const updateImage = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductImageIdParam>(c);
-  const updateData = getValidatedBody<UpdateProductImageInput>(c);
+export async function updateImage(c: Context<AppBindings>): Promise<Response> {
+  const tenantId = getRequiredTenantId(c);
+  const { productId, id } = getValidatedParams<ProductImageIdParam>(c);
+  const input = getValidatedBody<UpdateProductImageInput>(c);
 
-  const image = {};
-
+  const image = await updateProductImage(tenantId, productId, id, input);
   return sendSuccess(c, image, { message: "Immagine aggiornata con successo" });
-};
+}
 
 /**
- * @desc    Elimina un'immagine
- * @route   DELETE /api/products/:productId/images/:id
- * @access  Private (Admin, Product Manager)
+ * Removes an image from the product catalog.
+ * @route DELETE /api/products/:productId/images/:id
+ * @access Private (product:delete or product:manage)
  */
-export const deleteImage = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductImageIdParam>(c);
+export async function deleteImage(c: Context<AppBindings>): Promise<Response> {
+  const tenantId = getRequiredTenantId(c);
+  const { productId, id } = getValidatedParams<ProductImageIdParam>(c);
 
-  await prisma.productImage.delete({ where: { id } });
+  await deleteProductImage(tenantId, productId, id);
   return sendDeleted(c);
-};
+}
 
 /**
  * @desc    Imposta immagine come cover

@@ -20,6 +20,8 @@ import {
   validatProductCategoryId,
   validateProductIdAsProductId,
   validateProductVariantDetailParams,
+  limitProductImageUploadBody,
+  validateUploadProductImages,
 } from "../validators/product-validator";
 import {
   // Products
@@ -224,42 +226,43 @@ productRoutes.get(
 );
 
 /**
- * @route   POST /api/products/:id/images
- * @desc    Aggiungi un'immagine al prodotto
- * @access  Private (Admin, Product Manager)
+ * @route POST /api/products/:id/images
+ * @desc Uploads original product images from a multipart request.
+ * @access Private (product:create or product:manage)
  */
 productRoutes.post(
   "/:id/images",
-  requireTenantScope,
   authorize(["product:create", "product:manage"]),
+  requireTenantScope,
   validateProductId,
-  validateCreateImage,
+  limitProductImageUploadBody,
+  validateUploadProductImages,
   createImage,
 );
 
 /**
- * @route   PUT /api/products/:productId/images/:id
- * @desc    Aggiorna un'immagine
- * @access  Private (Admin, Product Manager)
+ * @desc Updates the display position of a product image.
+ * @route PUT /api/products/:productId/images/:id
+ * @access Private (product:update or product:manage)
  */
 productRoutes.put(
   "/:productId/images/:id",
-  requireTenantScope,
   authorize(["product:update", "product:manage"]),
+  requireTenantScope,
   validateProductImageId,
   validateUpdateImage,
   updateImage,
 );
 
 /**
- * @route   DELETE /api/products/:productId/images/:id
- * @desc    Elimina un'immagine
- * @access  Private (Admin, Product Manager)
+ * @desc Removes an image from the product catalog.
+ * @route DELETE /api/products/:productId/images/:id
+ * @access Private (product:delete or product:manage)
  */
 productRoutes.delete(
   "/:productId/images/:id",
-  requireTenantScope,
   authorize(["product:delete", "product:manage"]),
+  requireTenantScope,
   validateProductImageId,
   deleteImage,
 );
