@@ -1,39 +1,17 @@
-import {
-  NotFoundError,
-  BadRequestError,
-  ConflictError,
-  UnauthorizedError,
-} from "../utils/app-error-utils";
+import { NotFoundError, BadRequestError, ConflictError } from "../utils/app-error-utils";
 import { prisma } from "../config/prisma-config";
 import { Prisma } from "../generated/prisma/client";
 
-import {
-  sendCreated,
-  sendDeleted,
-  sendPaginatedResponse,
-  sendSuccess,
-} from "@/utils/response-utils";
+import { sendCreated, sendDeleted, sendSuccess } from "@/utils/response-utils";
 
 import type {
   CreateManufacturerInput,
   CreateProductCategoryInput,
-  CreateProductInput,
-  CreateProductVariantInput,
-  CreateProductTranslationInput,
   ManufacturerIdParam,
   ProductCategoryIdParam,
   ProductIdParam,
-  ProductImageIdParam,
-  ProductQueryInput,
   UpdateManufacturerInput,
   UpdateProductCategoryInput,
-  UpdateProductImageInput,
-  UpdateProductInput,
-  UpdateProductVariantInput,
-  ProductIdLanguageIdParam,
-  UpdateProductTranslationInput,
-  ProductVariantDetailParams,
-  UploadProductImagesInput,
 } from "@mini-erp/shared";
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
@@ -41,337 +19,37 @@ import {
   getRequiredTenantId,
   getValidatedBody,
   getValidatedParams,
-  getValidatedQuery,
 } from "@/helpers/validated-context";
 import { withSoftDelete, withTenantId } from "@/helpers/prisma-helper";
-import { createProductAggregate } from "@/services/product/create-product";
-import {
-  listProductTranslations as listProductTranslationsService,
-  createProductTranslation as createProductTranslationService,
-  updateProductTranslation as updateProductTranslationService,
-  deleteProductTranslation as deleteProductTranslationService,
-  updateProduct as updateProductService,
-  deleteProduct as deleteProductService,
-  getProductDetail,
-  listProducts,
-  changeProductStatus,
-  listProductVariants,
-  getProductVariant,
-  createProductVariant,
-  updateProductVariant,
-  deleteProductVariant,
-  listProductImages,
-  deleteProductImage,
-  updateProductImage,
-} from "@/services/product";
-import { createProductImages } from "@/services/product/create-product-images";
+import { changeProductStatus } from "@/services/product";
 
-// ============================================================================
-// PRODUCTS - CRUD Operations
-// ============================================================================
+export * from "./product/product-crud-controller";
+export * from "./product/product-variant-controller";
+export * from "./product/product-translation-controller";
+export * from "./product/product-image-controller";
 
 /**
- * @desc    Lista tutti i prodotti con filtri e paginazione
- * @route   GET /api/products
- * @access  Public
- */
-/** Returns a paginated list of products in the current tenant. */
-export const getAllProducts = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const query = getValidatedQuery<ProductQueryInput>(c);
-  const { items, total, page, limit } = await listProducts(tenantId, query);
-
-  return sendPaginatedResponse(c, items, total, page, limit);
-};
-
-/**
- * @desc    Ottieni dettagli prodotto
- * @route   GET /api/products/:id
- * @access  Public
- */
-/** Returns the catalog detail for a product in the current tenant. */
-export const getProductById = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-
-  return sendSuccess(c, await getProductDetail(tenantId, id));
-};
-
-/**
- * @desc    Crea un nuovo prodotto
- * @route   POST /api/products
- * @access  Private (product:create, product:manage)
- */
-export const createProduct = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const input = getValidatedBody<CreateProductInput>(c);
-  const product = await createProductAggregate(tenantId, input);
-
-  return sendCreated(c, product, "Prodotto creato con successo");
-};
-
-/**
- * @desc    Aggiorna un prodotto
- * @route   PUT /api/products/:id
- * @access  Private (Admin, Product Manager)
- */
-export const updateProduct = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const updateData = getValidatedBody<UpdateProductInput>(c);
-  const tenantId = c.get("currentTenantId")!;
-
-  const product = updateProductService(tenantId, id, updateData);
-
-  sendSuccess(c, product, { message: "Prodotto aggiornato con successo" });
-};
-
-/**
- * @desc    Soft-deletes an eligible product and records the authenticated actor.
- * @route   DELETE /api/products/:id
- * @access  Private (Admin)
- */
-export const deleteProduct = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const user = c.get("user");
-
-  if (!user) throw new UnauthorizedError("Autenticazione richiesta");
-
-  await deleteProductService(tenantId, id, user.userId);
-
-  return sendDeleted(c);
-};
-
-// ============================================================================
-// PRODUCT VARIANTS
-// ============================================================================
-
-/**
- * @desc    Lists the visible variants of a product in the current tenant.
- * @route   GET /api/products/:id/variants
- * @access  Private (product:read, product:manage)
- */
-export const getProductVariants = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const variants = await listProductVariants(tenantId, id);
-
-  return sendSuccess(c, variants, { results: variants.length });
-};
-
-/**
- * @desc    Returns a variant belonging to the product identified by the route.
- * @route   GET /api/products/:productId/variants/:id
- * @access  Private (product:read, product:manage)
- */
-export const getVariantById = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { productId, id } = getValidatedParams<ProductVariantDetailParams>(c);
-
-  return sendSuccess(c, await getProductVariant(tenantId, productId, id));
-};
-
-/**
- * @desc    Creates a variant for an existing product in the current tenant.
- * @route   POST /api/products/:id/variants
- * @access  Private (product:create, product:manage)
- */
-export const createVariant = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const input = getValidatedBody<CreateProductVariantInput>(c);
-
-  const variant = await createProductVariant(tenantId, id, input);
-
-  return sendCreated(c, variant, "Variante creata con successo");
-};
-
-/**
- * @desc    Updates editable fields of a variant belonging to the route product.
- * @route   PUT /api/products/:productId/variants/:id
+ * @desc    Activates a draft product or reactivates an archived product
+ * @route   POST /:id/activate
  * @access  Private (product:update, product:manage)
  */
-export const updateVariant = async (c: Context<AppBindings>) => {
-  const { productId, id } = getValidatedParams<ProductVariantDetailParams>(c);
-  const updateData = getValidatedBody<UpdateProductVariantInput>(c);
-  const tenantId = getRequiredTenantId(c);
-
-  const variant = await updateProductVariant(tenantId, productId, id, updateData);
-
-  return sendSuccess(c, variant, { message: "Variante aggiornata con successo" });
-};
-
-/**
- * @desc    Soft-deletes an unused variant and promotes an active default when needed.
- * @route   DELETE /api/products/:productId/variants/:id
- * @access  Private (product:delete, product:manage)
- */
-export const deleteVariant = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { productId, id } = getValidatedParams<ProductVariantDetailParams>(c);
-  const user = c.get("user");
-
-  if (!user) throw new UnauthorizedError("Autenticazione richiesta");
-
-  await deleteProductVariant(tenantId, productId, id, user.userId);
-
-  return sendDeleted(c);
-};
-
-// ============================================================================
-// PRODUCT TRANSLATIONS
-// ============================================================================
-
-/**
- * @desc   List all translations for a product
- * @route  GET /api/products/:id/translations
- * @access Public
- */
-export const getProductTranslations = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const tenantId = getRequiredTenantId(c);
-
-  const translations = await listProductTranslationsService(tenantId, id);
-
-  return sendSuccess(c, translations, { results: translations.length });
-};
-
-/**
- * @desc   Create a translation for a product
- * @route  POST /api/products/:id/translations
- * @access Private (Admin, Product Manager)
- */
-export const createProductTranslation = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const translationData = getValidatedBody<CreateProductTranslationInput>(c);
-  const tenantId = getRequiredTenantId(c);
-
-  const translation = await createProductTranslationService(tenantId, id, translationData);
-
-  return sendCreated(c, translation, "Traduzione creata con successo");
-};
-
-/**
- * @desc   Update a product translation
- * @route  PUT /api/products/:id/translations/:languageId
- * @access Private (Admin, Product Manager)
- */
-export const updateProductTranslation = async (c: Context<AppBindings>) => {
-  const { id, languageId } = getValidatedParams<ProductIdLanguageIdParam>(c);
-  const updateData = getValidatedBody<UpdateProductTranslationInput>(c);
-  const tenantId = getRequiredTenantId(c);
-
-  const translation = await updateProductTranslationService(tenantId, id, languageId, updateData);
-
-  return sendSuccess(c, translation, {
-    message: "Traduzione aggiornata con successo",
-  });
-};
-
-/**
- * @desc   Delete a product translation
- * @route  DELETE /api/products/:id/translations/:languageId
- * @access Private (Admin, Product Manager)
- */
-export const deleteProductTranslation = async (c: Context<AppBindings>) => {
-  const { id, languageId } = getValidatedParams<ProductIdLanguageIdParam>(c);
-  const tenantId = getRequiredTenantId(c);
-
-  await deleteProductTranslationService(tenantId, id, languageId);
-
-  return sendDeleted(c);
-};
-
-// ============================================================================
-// PRODUCT IMAGES
-// ============================================================================
-
-/**
- * @desc    Lists images of a product, excluding images bound to deleted variants.
- * @route   GET /api/products/:id/images
- * @access  Private (product:read, product:manage)
- */
-export const getProductImages = async (c: Context<AppBindings>): Promise<Response> => {
+export const activateProduct = async (c: Context<AppBindings>): Promise<Response> => {
   const tenantId = getRequiredTenantId(c);
   const { id } = getValidatedParams<ProductIdParam>(c);
 
-  const images = await listProductImages(tenantId, id);
-
-  return sendSuccess(c, images, { results: images.length });
+  return sendSuccess(c, await changeProductStatus(tenantId, id, "activate"));
 };
 
 /**
- * Uploads and persists original images for a product or one of its variants.
- * @route POST /api/products/:id/images
- * @access Private (product:create or product:manage)
+ * @desc    Archives an active product without removing its historical references.
+ * @route   POST /:id/archive
+ * @access  Private (product:update, product:manage)
  */
-export async function createImage(c: Context<AppBindings>): Promise<Response> {
+export const archiveProduct = async (c: Context<AppBindings>): Promise<Response> => {
   const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<{ id: string }>(c);
-  const input = getValidatedBody<UploadProductImagesInput>(c);
+  const { id } = getValidatedParams<ProductIdParam>(c);
 
-  const result = await createProductImages(tenantId, id, input);
-
-  return sendCreated(c, {
-    productId: result.productId,
-    variantId: result.variantId,
-    images: result.images.map(({ id, isCover, publicUrl, mimeType }) => ({
-      id,
-      isCover,
-      imageUrl: publicUrl,
-      mimeType,
-    })),
-  });
-}
-
-/**
- * Updates the display position of a product image.
- * @route PUT /api/products/:productId/images/:id
- * @access Private (product:update or product:manage)
- */
-export async function updateImage(c: Context<AppBindings>): Promise<Response> {
-  const tenantId = getRequiredTenantId(c);
-  const { productId, id } = getValidatedParams<ProductImageIdParam>(c);
-  const input = getValidatedBody<UpdateProductImageInput>(c);
-
-  const image = await updateProductImage(tenantId, productId, id, input);
-  return sendSuccess(c, image, { message: "Immagine aggiornata con successo" });
-}
-
-/**
- * Removes an image from the product catalog.
- * @route DELETE /api/products/:productId/images/:id
- * @access Private (product:delete or product:manage)
- */
-export async function deleteImage(c: Context<AppBindings>): Promise<Response> {
-  const tenantId = getRequiredTenantId(c);
-  const { productId, id } = getValidatedParams<ProductImageIdParam>(c);
-
-  await deleteProductImage(tenantId, productId, id);
-  return sendDeleted(c);
-}
-
-/**
- * @desc    Imposta immagine come cover
- * @route   PATCH /api/products/:productId/images/:id/set-cover
- * @access  Private (Admin, Product Manager)
- */
-export const setCoverImage = async (c: Context<AppBindings>) => {
-  const { productId, id } = getValidatedParams<ProductImageIdParam>(c);
-
-  // Rimuovi cover da tutte le altre immagini
-  await prisma.productImage.updateMany({
-    where: { productId, isCover: true },
-    data: { isCover: false },
-  });
-
-  // Imposta questa come cover
-  const image = await prisma.productImage.update({
-    where: { id },
-    data: { isCover: true },
-  });
-
-  return sendSuccess(c, image, { message: "Cover impostata con successo" });
+  return sendSuccess(c, await changeProductStatus(tenantId, id, "archive"));
 };
 
 // ============================================================================
@@ -604,28 +282,4 @@ export const bulkDeleteProducts = async (c: Context<AppBindings>) => {
       message: `${result.count} prodotti eliminati con successo`,
     },
   );
-};
-
-/**
- * @desc    Activates a draft product or reactivates an archived product
- * @route   POST /:id/activate
- * @access  Private (product:update, product:manage)
- */
-export const activateProduct = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-
-  return sendSuccess(c, await changeProductStatus(tenantId, id, "activate"));
-};
-
-/**
- * @desc    Archives an active product without removing its historical references.
- * @route   POST /:id/archive
- * @access  Private (product:update, product:manage)
- */
-export const archiveProduct = async (c: Context<AppBindings>): Promise<Response> => {
-  const tenantId = getRequiredTenantId(c);
-  const { id } = getValidatedParams<ProductIdParam>(c);
-
-  return sendSuccess(c, await changeProductStatus(tenantId, id, "archive"));
 };
