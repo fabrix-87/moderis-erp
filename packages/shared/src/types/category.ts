@@ -33,14 +33,12 @@ import {
  * Category entity
  */
 export type Category = {
-  id: number;
-  parentId: number | null;
-  code: string | null;
+  id: string;
+  parentId: string | null;
   parent: Category | null;
-  children: Category[];
+  childrens: Category[];
   active: boolean;
   position: number;
-  level: number;
   translations: CategoryTranslation[];
   products: Product[];
   createdAt: Date;
@@ -51,19 +49,31 @@ export type Category = {
  * Category Translation entity
  */
 export type CategoryTranslation = {
-  id: number;
-  categoryId: number;
-  category: Category;
   languageId: number;
   language: Language;
   name: string;
   slug: string | null;
   description: string | null;
-  linkRewrite: string | null;
   metaTitle: string | null;
   metaDescription: string | null;
   createdAt: Date;
   updatedAt: Date;
+};
+
+/** Localized category fields returned in the product category list. */
+export type ProductCategoryTranslationSummary = Pick<
+  CategoryTranslation,
+  "name" | "slug" | "description" | "languageId"
+>;
+
+/** A category assigned to a product, including its product-specific position. */
+export type ProductCategoryListItem = {
+  productId: string;
+  categoryId: string;
+  position: number;
+  category: Pick<Category, "id" | "parentId" | "active"> & {
+    translation: ProductCategoryTranslationSummary | null;
+  };
 };
 
 // ============================================================================
@@ -73,23 +83,15 @@ export type CategoryTranslation = {
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 
-export type CreateCategoryTranslationInput = z.infer<
-  typeof createCategoryTranslationSchema
->;
-export type UpdateCategoryTranslationInput = z.infer<
-  typeof updateCategoryTranslationSchema
->;
+export type CreateCategoryTranslationInput = z.infer<typeof createCategoryTranslationSchema>;
+export type UpdateCategoryTranslationInput = z.infer<typeof updateCategoryTranslationSchema>;
 
 export type MoveCategoryInput = z.infer<typeof moveCategorySchema>;
 export type ReorderCategoriesInput = z.infer<typeof reorderCategoriesSchema>;
 export type DuplicateCategoryInput = z.infer<typeof duplicateCategorySchema>;
 
-export type BulkUpdateCategoriesInput = z.infer<
-  typeof bulkUpdateCategoriesSchema
->;
-export type BulkDeleteCategoriesInput = z.infer<
-  typeof bulkDeleteCategoriesSchema
->;
+export type BulkUpdateCategoriesInput = z.infer<typeof bulkUpdateCategoriesSchema>;
+export type BulkDeleteCategoriesInput = z.infer<typeof bulkDeleteCategoriesSchema>;
 export type BulkMoveCategoriesInput = z.infer<typeof bulkMoveCategoriesSchema>;
 
 // ============================================================================
@@ -99,9 +101,7 @@ export type BulkMoveCategoriesInput = z.infer<typeof bulkMoveCategoriesSchema>;
 export type CategoryQueryInput = z.infer<typeof categoryQuerySchema>;
 export type CategoryTreeQueryInput = z.infer<typeof categoryTreeQuerySchema>;
 export type CategoryPathQueryInput = z.infer<typeof categoryPathQuerySchema>;
-export type CategorySiblingsQueryInput = z.infer<
-  typeof categorySiblingsQuerySchema
->;
+export type CategorySiblingsQueryInput = z.infer<typeof categorySiblingsQuerySchema>;
 export type CategoryStatsInput = z.infer<typeof categoryStatsSchema>;
 
 // ============================================================================
@@ -109,9 +109,7 @@ export type CategoryStatsInput = z.infer<typeof categoryStatsSchema>;
 // ============================================================================
 
 export type CategoryIdParam = z.infer<typeof categoryIdParamSchema>;
-export type CategoryTranslationParam = z.infer<
-  typeof categoryTranslationParamSchema
->;
+export type CategoryTranslationParam = z.infer<typeof categoryTranslationParamSchema>;
 
 // ============================================================================
 // UTILITY TYPES
@@ -449,11 +447,7 @@ export interface CategoryDashboardMetrics {
     duplicateSlugs: number;
   };
   alerts: {
-    type:
-      | "empty_category"
-      | "deep_nesting"
-      | "missing_translation"
-      | "seo_issue";
+    type: "empty_category" | "deep_nesting" | "missing_translation" | "seo_issue";
     severity: "high" | "medium" | "low";
     message: string;
     categoryIds: number[];

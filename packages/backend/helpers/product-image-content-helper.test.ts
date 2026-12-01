@@ -3,7 +3,7 @@ import { BadRequestError } from "../utils/app-error-utils";
 import { readProductImageMetadata } from "./product-image-content-helper";
 
 const fixtures = [
-  ["pixel.jpg", "jpeg", "image/jpeg"],
+  ["pixel.jpg", "jpg", "image/jpeg"],
   ["pixel.png", "png", "image/png"],
   ["pixel.webp", "webp", "image/webp"],
 ] as const;

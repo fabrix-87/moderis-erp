@@ -46,8 +46,8 @@ import {
   setCoverImage,
   // Categories
   getProductCategories,
-  addCategory,
-  removeCategory,
+  addProductCategory,
+  removeProductCategory,
   updateCategoryPosition,
   // Manufacturers
   getAllManufacturers,
@@ -122,17 +122,6 @@ productRoutes.delete(
   validateProductIdLanguageId,
   deleteProductTranslation,
 );
-
-// ============================================================================
-// PUBLIC ROUTES - Products
-// ============================================================================
-
-/**
- * @route   GET /api/products/:id/categories
- * @desc    Lista categorie di un prodotto
- * @access  Public
- */
-productRoutes.get("/:id/categories", validateProductId, getProductCategories);
 
 // ============================================================================
 // PRODUCT VARIANTS
@@ -282,17 +271,30 @@ productRoutes.patch(
 // ============================================================================
 
 /**
+ * @route   GET /api/products/:id/categories
+ * @desc    Lista categorie di un prodotto
+ * @access  Private (product:read, product:manage)
+ */
+productRoutes.get(
+  "/:id/categories",
+  authorize(["product:read", "product:manage"]),
+  requireTenantScope,
+  validateProductId,
+  getProductCategories,
+);
+
+/**
  * @route   POST /api/products/:id/categories
  * @desc    Associa una categoria al prodotto
  * @access  Private (Admin, Product Manager)
  */
 productRoutes.post(
   "/:id/categories",
-  requireTenantScope,
   authorize(["product:update", "product:manage"]),
+  requireTenantScope,
   validateProductId,
   validateCreateProductCategory,
-  addCategory,
+  addProductCategory,
 );
 
 /**
@@ -302,10 +304,10 @@ productRoutes.post(
  */
 productRoutes.delete(
   "/:productId/categories/:categoryId",
-  requireTenantScope,
   authorize(["product:update", "product:manage"]),
+  requireTenantScope,
   validatProductCategoryId,
-  removeCategory,
+  removeProductCategory,
 );
 
 /**
@@ -315,8 +317,8 @@ productRoutes.delete(
  */
 productRoutes.patch(
   "/:productId/categories/:categoryId/position",
-  requireTenantScope,
   authorize(["product:update", "product:manage"]),
+  requireTenantScope,
   validatProductCategoryId,
   updateCategoryPosition,
 );

@@ -26,3 +26,6 @@ export * from "./product-image-storage-client";
 export { listProductImages } from "./get-product-images";
 export { updateProductImage } from "./update-product-image";
 export { deleteProductImage } from "./delete-product-image";
+
+// categories
+export * from "./product-category-service";

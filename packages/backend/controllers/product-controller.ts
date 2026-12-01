@@ -16,6 +16,7 @@ import type {
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
 import {
+  getRequiredLanguageId,
   getRequiredTenantId,
   getValidatedBody,
   getValidatedParams,
@@ -27,6 +28,7 @@ export * from "./product/product-crud-controller";
 export * from "./product/product-variant-controller";
 export * from "./product/product-translation-controller";
 export * from "./product/product-image-controller";
+export * from "./product/product-category-controller";
 
 /**
  * @desc    Activates a draft product or reactivates an archived product
@@ -52,64 +54,8 @@ export const archiveProduct = async (c: Context<AppBindings>): Promise<Response>
   return sendSuccess(c, await changeProductStatus(tenantId, id, "archive"));
 };
 
-// ============================================================================
-// PRODUCT CATEGORIES
-// ============================================================================
 
-/**
- * @desc    Lista categorie di un prodotto
- * @route   GET /api/products/:id/categories
- * @access  Public
- */
-export const getProductCategories = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
 
-  const categories = await prisma.productCategory.findMany({
-    where: { productId: id },
-    include: { category: { include: { translations: true } } },
-    orderBy: { position: "asc" },
-  });
-
-  return sendSuccess(c, categories, { results: categories.length });
-};
-
-/**
- * @desc    Associa categoria al prodotto
- * @route   POST /api/products/:id/categories
- * @access  Private (Admin, Product Manager)
- */
-export const addCategory = async (c: Context<AppBindings>) => {
-  const { id } = getValidatedParams<ProductIdParam>(c);
-  const { categoryId, position = 0 } = getValidatedBody<CreateProductCategoryInput>(c);
-
-  // Verifica se già esiste
-  const existing = await prisma.productCategory.findUnique({
-    where: { productId_categoryId: { productId: id, categoryId } },
-  });
-  if (existing) throw new ConflictError("Categoria già associata");
-  /*
-  const productCategory = await prisma.productCategory.create({
-    data: { productId: id, categoryId, position },
-  });
-*/
-  const productCategory = {};
-  return sendCreated(c, productCategory, "Categoria aggiunta con successo");
-};
-
-/**
- * @desc    Rimuovi categoria dal prodotto
- * @route   DELETE /api/products/:productId/categories/:categoryId
- * @access  Private (Admin, Product Manager)
- */
-export const removeCategory = async (c: Context<AppBindings>) => {
-  const { productId, categoryId } = getValidatedParams<ProductCategoryIdParam>(c);
-
-  await prisma.productCategory.delete({
-    where: { productId_categoryId: { productId, categoryId } },
-  });
-
-  return sendDeleted(c);
-};
 
 /**
  * @desc    Aggiorna posizione categoria

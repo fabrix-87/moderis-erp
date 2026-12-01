@@ -32,11 +32,10 @@ import type { Context } from "hono";
 // ============================================================================
 
 /**
- * @desc    Lista tutti i prodotti con filtri e paginazione
+ * @desc    Returns a paginated list of products in the current tenant.
  * @route   GET /api/products
- * @access  Public
+ * @access  Private (product:read, product:manage)
  */
-/** Returns a paginated list of products in the current tenant. */
 export const getAllProducts = async (c: Context<AppBindings>): Promise<Response> => {
   const tenantId = getRequiredTenantId(c);
   const query = getValidatedQuery<ProductQueryInput>(c);
@@ -46,11 +45,10 @@ export const getAllProducts = async (c: Context<AppBindings>): Promise<Response>
 };
 
 /**
- * @desc    Ottieni dettagli prodotto
+ * @desc    Returns the catalog detail for a product in the current tenant.
  * @route   GET /api/products/:id
- * @access  Public
+ * @access  Private (product:read, product:manage)
  */
-/** Returns the catalog detail for a product in the current tenant. */
 export const getProductById = async (c: Context<AppBindings>): Promise<Response> => {
   const tenantId = getRequiredTenantId(c);
   const { id } = getValidatedParams<ProductIdParam>(c);
@@ -59,7 +57,7 @@ export const getProductById = async (c: Context<AppBindings>): Promise<Response>
 };
 
 /**
- * @desc    Crea un nuovo prodotto
+ * @desc    Create new product
  * @route   POST /api/products
  * @access  Private (product:create, product:manage)
  */
@@ -72,9 +70,9 @@ export const createProduct = async (c: Context<AppBindings>): Promise<Response> 
 };
 
 /**
- * @desc    Aggiorna un prodotto
+ * @desc    Update a product
  * @route   PUT /api/products/:id
- * @access  Private (Admin, Product Manager)
+ * @access  Private (product:update, product:manage)
  */
 export const updateProduct = async (c: Context<AppBindings>) => {
   const { id } = getValidatedParams<ProductIdParam>(c);
@@ -89,7 +87,7 @@ export const updateProduct = async (c: Context<AppBindings>) => {
 /**
  * @desc    Soft-deletes an eligible product and records the authenticated actor.
  * @route   DELETE /api/products/:id
- * @access  Private (Admin)
+ * @access  Private (product:delete, product:manage)
  */
 export const deleteProduct = async (c: Context<AppBindings>): Promise<Response> => {
   const tenantId = getRequiredTenantId(c);

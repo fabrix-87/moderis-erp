@@ -20,6 +20,7 @@ export * from "./intrastat";
 export * from "./category";
 export * from "./role";
 export * from "./dashboard";
+export * from "./language";
 export * from "./lead";
 export * from "./activity";
 export * from "./bank";
