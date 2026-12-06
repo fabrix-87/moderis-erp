@@ -22,6 +22,8 @@ import {
   productIdLanguageIdSchema,
   productVariantDetailParamsSchema,
   uploadProductImagesSchema,
+  manufacturerQuerySchema,
+  manufacturerCustomFieldsSchema,
 } from "../validators/product";
 import {
   ProductCondition,
@@ -42,6 +44,17 @@ import { ProductVariantAxis } from "./product-variant-axis";
 // TYPE EXPORTS
 // ============================================================================
 
+export type ManufacturerCustomFields = z.infer<typeof manufacturerCustomFieldsSchema>;
+
+export type Manufacturer = {
+  id: string;
+  name: string;
+  active?: boolean;
+  customFields?: ManufacturerCustomFields;
+  createdAt?: Date,
+  updatedAt?: Date,
+};
+
 export type Product = {
   id: string;
   tenantId: string;
@@ -56,6 +69,7 @@ export type Product = {
   defaultTaxRuleId?: number | null;
   condition: ProductCondition;
   manufacturerId?: string | null;
+  manufacturer?: Manufacturer;
   commodityCode?: string | null;
   coverThumbnailUrl?: string | null;
   variants: ProductVariant[];
@@ -166,6 +180,7 @@ export type ProductVariantDetailParams = z.infer<typeof productVariantDetailPara
 
 // Type Query
 export type ProductQueryInput = z.infer<typeof productQuerySchema>;
+export type ManufacturerQueryInput = z.infer<typeof manufacturerQuerySchema>;
 
 // Type Response
 export type CreateProductResponse = {
@@ -217,7 +232,7 @@ export type ProductDetailResponse = {
   manufacturerId: string | null;
   createdAt: string;
   updatedAt: string;
-  manufacturer: { id: string; name: string } | null;
+  manufacturer: Manufacturer | null;
   translations: {
     languageId: number;
     name: string;
@@ -269,7 +284,7 @@ export type ProductListItemResponse = {
   availableForOrder: boolean;
   coverThumbnailUrl: string | null;
   manufacturerId: string | null;
-  manufacturer: { id: string; name: string } | null;
+  manufacturer: Manufacturer | null;
   translations: {
     languageId: number;
     name: string;

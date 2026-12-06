@@ -1,6 +1,7 @@
 import { prisma } from "@/config/prisma-config";
+import { Prisma } from "@/generated/prisma/client";
 import { withTenantScope } from "@/helpers/prisma-helper";
-import { ConflictError, NotFoundError } from "@/utils/app-error-utils";
+import { BadRequestError, ConflictError, NotFoundError } from "@/utils/app-error-utils";
 import {
   DEFAULT_LANGUAGE_ID,
   resolveTranslation,
@@ -159,5 +160,70 @@ export async function removeProductCategory(
 
   if (result.count === 0) {
     throw new NotFoundError("Categoria non associata al prodotto");
+  }
+}
+
+/**
+ * Moves a product category to a zero-based position in the product's category list.
+ * Reorders the remaining assignments so positions stay contiguous.
+ *
+ * @param tx - Transaction client used to persist the reorder atomically.
+ * @param tenantId - ID of the tenant that owns the product.
+ * @param productId - ID of the product whose categories are reordered.
+ * @param categoryId - ID of the category to move.
+ * @param newPosition - Target zero-based position.
+ * @throws NotFoundError If the category is not assigned to the product.
+ * @throws BadRequestError If the target position is outside the list bounds.
+ */
+export async function updateProductCategoryPosition(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+  productId: string,
+  categoryId: string,
+  newPosition: number,
+): Promise<void> {
+  const productScope = withTenantScope(tenantId, { id: productId });
+
+  const assignments = await tx.productCategory.findMany({
+    where: {
+      tenantId,
+      productId,
+      product: productScope,
+    },
+    select: {
+      categoryId: true,
+      position: true,
+    },
+    orderBy: [{ position: "asc" }, { categoryId: "asc" }],
+  });
+
+  const oldIndex = assignments.findIndex((assignment) => assignment.categoryId === categoryId);
+  const target = assignments[oldIndex];
+
+  if (!target) {
+    throw new NotFoundError("Categoria non trovata");
+  }
+
+  if (!Number.isInteger(newPosition) || newPosition < 0 || newPosition >= assignments.length) {
+    throw new BadRequestError("Posizione categoria fuori intervallo");
+  }
+
+  if (oldIndex === newPosition) return;
+
+  assignments.splice(oldIndex, 1);
+  assignments.splice(newPosition, 0, target);
+
+  for (const [position, assignment] of assignments.entries()) {
+    if (assignment.position === position) continue;
+
+    await tx.productCategory.update({
+      where: {
+        productId_categoryId: {
+          productId,
+          categoryId: assignment.categoryId,
+        },
+      },
+      data: { position },
+    });
   }
 }

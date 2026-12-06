@@ -15,10 +15,12 @@ import {
   validateManufacturerId,
   validateProductQuery,
   validateProductIdLanguageId,
-  validatProductCategoryId,
+  validateProductCategoryId,
   validateProductVariantDetailParams,
   limitProductImageUploadBody,
   validateUploadProductImages,
+  validateUpdateProductCategory,
+  validateManufacturerQuery,
 } from "../validators/product-validator";
 import {
   // Products
@@ -306,7 +308,7 @@ productRoutes.delete(
   "/:productId/categories/:categoryId",
   authorize(["product:update", "product:manage"]),
   requireTenantScope,
-  validatProductCategoryId,
+  validateProductCategoryId,
   removeProductCategory,
 );
 
@@ -319,7 +321,8 @@ productRoutes.patch(
   "/:productId/categories/:categoryId/position",
   authorize(["product:update", "product:manage"]),
   requireTenantScope,
-  validatProductCategoryId,
+  validateProductCategoryId,
+  validateUpdateProductCategory,
   updateCategoryPosition,
 );
 
@@ -332,14 +335,26 @@ productRoutes.patch(
  * @desc    Lista tutti i produttori
  * @access  Public
  */
-productRoutes.get("/manufacturers", getAllManufacturers);
+productRoutes.get(
+  "/manufacturers",
+  authorize(["product:read", "product:manage"]),
+  requireTenantScope,
+  validateManufacturerQuery,
+  getAllManufacturers,
+);
 
 /**
  * @route   GET /api/products/manufacturers/:id
  * @desc    Ottieni dettagli produttore
  * @access  Public
  */
-productRoutes.get("/manufacturers/:id", validateManufacturerId, getManufacturerById);
+productRoutes.get(
+  "/manufacturers/:id",
+  authorize(["product:read", "product:manage"]),
+  requireTenantScope,
+  validateManufacturerId,
+  getManufacturerById,
+);
 
 /**
  * @route   POST /api/products/manufacturers
@@ -348,8 +363,8 @@ productRoutes.get("/manufacturers/:id", validateManufacturerId, getManufacturerB
  */
 productRoutes.post(
   "/manufacturers",
-  requireTenantScope,
   authorize(["product:create", "product:manage"]),
+  requireTenantScope,
   validateCreateManufacturer,
   createManufacturer,
 );
@@ -375,8 +390,8 @@ productRoutes.put(
  */
 productRoutes.delete(
   "/manufacturers/:id",
-  requireTenantScope,
   authorize(["product:delete", "product:manage"]),
+  requireTenantScope,
   validateManufacturerId,
   deleteManufacturer,
 );

@@ -22,6 +22,8 @@ import {
   MAX_PRODUCT_IMAGE_UPLOAD_FILES,
   MAX_PRODUCT_IMAGE_UPLOAD_FILE_BYTES,
   uploadProductImagesSchema,
+  updateProductCategorySchema,
+  manufacturerQuerySchema,
 } from "@mini-erp/shared";
 import {
   validateBody,
@@ -150,7 +152,15 @@ export const validateCreateProductCategory = validateBody(
 /**
  * Middleware per l'associazione Product-Category
  */
-export const validatProductCategoryId = validateBody(
+export const validateUpdateProductCategory = validateBody(
+  updateProductCategorySchema,
+  "Product category position",
+);
+
+/**
+ * Middleware per l'associazione Product-Category
+ */
+export const validateProductCategoryId = validateParams(
   productCategoryIdSchema,
   "Product/Category ID",
 );
@@ -180,6 +190,7 @@ export const validateManufacturerId = validateParams(manufacturerIdSchema, "Prod
  * Middleware per i filtri e paginazione ricerca prodotti
  */
 export const validateProductQuery = validateQuery(productQuerySchema, "Product Query");
+export const validateManufacturerQuery = validateQuery(manufacturerQuerySchema, "Manufacturer Query");
 
 /** Validates the product and variant IDs from a nested variant route. */
 export const validateProductVariantDetailParams = validateParams(

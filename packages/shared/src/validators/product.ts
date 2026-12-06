@@ -390,11 +390,17 @@ export const productCategoryIdSchema = z.object({
   productId: productIdBaseSchema,
 });
 
-// Manufacturer: unchanged, except customFields
+// Manufacturer
+export const manufacturerCustomFieldsSchema = z.array(
+  z.object({
+    field: z.string().trim().min(1),
+    value: z.union([z.string().trim(), z.number()]).nullish(),
+  }),
+);
 const manufacturerBaseShape = {
   name: z.string().trim().min(1, "Il nome è obbligatorio"),
   active: z.boolean(),
-  customFields: inputJsonValueSchema.nullish(),
+  customFields: manufacturerCustomFieldsSchema.nullish(),
 };
 export const createManufacturerSchema = z
   .object(manufacturerBaseShape)
@@ -406,6 +412,13 @@ export const manufacturerIdSchema = z.object({ id: manufacturerIdBaseSchema });
 // ============================================================================
 // QUERY
 // ============================================================================
+
+export const manufacturerQuerySchema = z.object({
+  page: pageSchema,
+  limit: limitSchema,
+  search: z.string().nullish(),
+  active: queryBooleanOrAllSchema(),
+});
 
 export const productQuerySchema = z.object({
   page: pageSchema,
