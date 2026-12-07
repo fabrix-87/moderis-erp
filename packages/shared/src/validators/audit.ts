@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createIdSchema } from "./primitives/id";
 import { isoDateSchema } from "./primitives/date";
-import { inputJsonValueSchema } from "./base";
+import { jsonValueSchema } from "./base";
 import { sortOrderSchema, pageSchema, limitSchema } from "./query/pagination";
 import { queryBooleanSchema } from "./query/params";
 
@@ -93,11 +93,11 @@ export const createAuditLogSchema = z
 
     username: z.string().max(50, "Username max 50 caratteri"),
 
-    changes: inputJsonValueSchema,
+    changes: jsonValueSchema,
 
     description: z.string().max(5000).optional().nullable(),
 
-    metadata: inputJsonValueSchema.optional().nullable(),
+    metadata: jsonValueSchema.optional().nullable(),
 
     ipAddress: z
       .string()
@@ -173,7 +173,7 @@ export const createSecurityEventSchema = z
 
     description: z.string().min(1, "Descrizione obbligatoria").max(5000),
 
-    details: inputJsonValueSchema.optional().nullable(),
+    details: jsonValueSchema.optional().nullable(),
 
     actionTaken: z.string().max(100).optional().nullable(),
   })

@@ -21,7 +21,7 @@ import {
   customerIdBaseSchema,
   documentIdBaseSchema,
   documentLineIdBaseSchema,
-  inputJsonValueSchema,
+  jsonValueSchema,
   leadIdBaseSchema,
   opportunityIdBaseSchema,
   paymentMethodIdBaseSchema,
@@ -166,7 +166,7 @@ const documentLineBaseShape = z.object({
   isSelfInvoice: z.boolean().default(false),
   matchStatus: matchStatusSchema.nullish(),
   notes: z.string().max(1000).nullish(),
-  customFields: inputJsonValueSchema.nullish(),
+  customFields: jsonValueSchema.nullish(),
   warehouseId: warehouseIdBaseSchema.nullish(),
   parentLineId: documentLineIdBaseSchema.nullish(),
   isComponent: z.boolean().default(false),
@@ -361,7 +361,7 @@ const documentShape = z.object({
   notes: z.string().max(5000).nullish(),
   internalNotes: z.string().max(5000).nullish(),
   termsAndConditions: z.string().max(10000).nullish(),
-  customFields: inputJsonValueSchema.nullish(),
+  customFields: jsonValueSchema.nullish(),
 });
 
 /**

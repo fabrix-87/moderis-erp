@@ -1,22 +1,9 @@
 import { validateBody, validateParams } from "../middleware/validation-middleware";
 import {
+  companyContactParamsSchema,
   createCompanyContactSchema,
-  createCuidSchema,
   updateCompanyContactSchema,
 } from "@mini-erp/shared/validators";
-import { z } from "zod";
-
-// ============================================================================
-// PARAMS SCHEMA (backend-only — not in shared)
-// ============================================================================
-
-/**
- * Composite param schema for routes using /:contactId/:companyId.
- */
-export const companyContactParamsSchema = z.object({
-  contactId: createCuidSchema("Contact ID non valido"),
-  companyId: createCuidSchema("Company ID non valido"),
-});
 
 // ============================================================================
 // VALIDATION MIDDLEWARE EXPORTS

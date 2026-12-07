@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { inputJsonValueSchema } from "./base";
+import { jsonValueSchema } from "./base";
 import { createIdSchema } from "./primitives";
 import {
   limitSchema,
@@ -25,7 +25,7 @@ export const manufacturerIdSchema = createIdSchema(
 export const createManufacturerSchema = z.object({
   name: z.string(),
   active: z.boolean().default(true),
-  customFields: inputJsonValueSchema.optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 });
 
 /**

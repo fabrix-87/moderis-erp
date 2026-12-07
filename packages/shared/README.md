@@ -2,9 +2,9 @@
 
 ### The Type-Safe Contract Layer — Shared Validators, Types & Utilities
 
-> The backbone of the mini-erp monorepo. Every validator, type, constant and utility is defined
-> **once here** and consumed by both the backend API and the Next.js frontend — zero duplication,
-> zero contract drift.
+> The backbone of the mini-erp monorepo. Shared validators, types, constants and utilities are
+> maintained here and consumed by both the backend API and the Next.js frontend, reducing
+> duplication and contract drift.
 
 ***
 
@@ -27,11 +27,11 @@ This is not glue code — it is **domain modelling as a discipline**.
 | Aspect | Detail |
 |---|---|
 | **Schema-first design** | All domain schemas authored in Zod v4 with strict mode |
-| **End-to-end type safety** | TypeScript types inferred directly from Zod schemas (`z.infer<>`) — no manual duplication |
+| **End-to-end type safety** | Domain types are inferred from Zod schemas where schemas are the source of truth (`z.infer<>`) |
 | **Primitive reuse** | Shared building blocks: `createIdSchema()`, `emailSchema`, `phoneSchema`, `paginationSchema`, etc. |
 | **Domain coverage** | 25+ validators spanning the full ERP domain (see list below) |
-| **Zero runtime deps** | Pure TypeScript + Zod — no framework-specific code leaks into this layer |
-| **ESM build** | Compiled and published as an ES Module via Bun for maximal compatibility |
+| **Lean runtime deps** | Zod, Decimal.js and CUID2 — no framework-specific code leaks into this layer |
+| **ESM build** | TypeScript compiles the package as an ES Module; Bun runs the workspace scripts |
 | **Strict conventions** | kebab-case filenames, barrel exports, JSDoc on every public function |
 
 ***
@@ -114,7 +114,8 @@ structure without reading documentation. **Predictability is a feature.**
 ```typescript
 import { createActivitySchema, activityIdParamSchema } from '@mini-erp/shared';
 
-app.post('/activities', zValidator('json', createActivitySchema), createActivityController);
+// validateBody is the backend's validation middleware wrapper.
+app.post('/activities', validateBody(createActivitySchema), createActivityController);
 ```
 
 ### Frontend (React Hook Form + Standard Schema Resolver)
@@ -161,13 +162,13 @@ bun install
 cd packages/shared && bun run dev
 
 # Type check
-bun run check
+bun run type-check
 
 # Build for production
 bun run build
 ```
 
-The built output is an ESM bundle consumed directly by `packages/backend` and
+The TypeScript build output is ESM and is consumed directly by `packages/backend` and
 `packages/frontend` via the workspace alias `@mini-erp/shared`.
 
 ***

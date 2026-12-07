@@ -1,5 +1,6 @@
 import { Prisma } from "../generated/prisma/client";
 import { Decimal } from "@prisma/client/runtime/client";
+import type { JsonValue } from "@mini-erp/shared"
 
 /**
  * Applies a transformation only if the value is defined.
@@ -188,14 +189,20 @@ export const clean = <T extends object>(obj: T) =>
   Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
 
 /**
- * Converts a nullable JS value to a Prisma-compatible nullable JSON value.
- * Prisma requires `Prisma.JsonNull` instead of native null for Json? fields.
+ * Maps a validated JSON payload to a Prisma-compatible value for `Json?` fields.
  *
- * @param value - Any serializable value or null/undefined
- * @returns Prisma.JsonNull or the value cast as InputJsonValue
+ * - `undefined` -> `undefined` (field left untouched on update, omitted on create)
+ * - `null`      -> `Prisma.DbNull` (SQL NULL; use `toJsonFieldLiteralNull` for JSON `null`)
+ * - any value   -> returned as-is (a non-null `JsonValue` is assignable to `InputJsonValue`)
+ *
+ * @param value - Output of `jsonValueSchema`, possibly null/undefined
+ * @returns A value accepted by Prisma for create/update data
  */
-export function toJsonField(value: unknown): typeof Prisma.JsonNull | Prisma.InputJsonValue {
-  return value != null ? (value as Prisma.InputJsonValue) : Prisma.JsonNull;
+export function toJsonField(value: JsonValue | undefined): Prisma.InputJsonValue | typeof Prisma.DbNull | undefined;
+export function toJsonField(value: JsonValue | null | undefined): Prisma.InputJsonValue | typeof Prisma.DbNull | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return Prisma.DbNull;
+  return value;
 }
 
 /**

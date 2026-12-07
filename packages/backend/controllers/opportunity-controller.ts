@@ -503,8 +503,16 @@ export const updateOpportunity = async (c: Context<AppBindings>) => {
 export const updateStage = async (c: Context<AppBindings>) => {
   const { id } = getValidatedParams<OpportunityIdParam>(c);
   const { stage, probability, notes } = getValidatedBody<UpdateOpportunityStageInput>(c);
+  const tenantId = getRequiredTenantId(c);
 
-  const opportunity = await prisma.opportunity.findUnique({ where: { id } });
+  const opportunity = await prisma.opportunity.findUnique({
+    where: {
+      tenantId_id: {
+        tenantId,
+        id,
+      },
+    },
+  });
   if (!opportunity) {
     return sendNotFound(c, "Opportunità non trovata");
   }
@@ -517,7 +525,12 @@ export const updateStage = async (c: Context<AppBindings>) => {
     : null;
 
   const updatedOpportunity = await prisma.opportunity.update({
-    where: { id },
+    where: {
+      tenantId_id: {
+        tenantId,
+        id,
+      },
+    },
     data: {
       stage,
       probability: finalProbability,
@@ -1133,8 +1146,7 @@ export const getAllClosedReasons = async (c: Context<AppBindings>) => {
  * @access Private (opportunity:manage)
  */
 export const createClosedReason = async (c: Context<AppBindings>) => {
-  const { code, isWon, active, displayOrder } =
-    getValidatedBody<CreateClosedReasonInput>(c);
+  const { code, isWon, active, displayOrder } = getValidatedBody<CreateClosedReasonInput>(c);
 
   const existing = await prisma.closedReason.findFirst({ where: { code } });
   if (existing) {

@@ -23,7 +23,7 @@ This is **not a UI kit showcase** — it's a real application layer built around
 a senior frontend engineer would apply in a SaaS or ERP product:
 
 - **App Router** architecture with protected and public route groups
-- **Server Actions** as the mutation layer (no REST calls from the client for writes)
+- **Server Actions** as the target mutation layer; some legacy client-service mutations are still being migrated
 - **End-to-end type safety** via shared Zod validators from `@mini-erp/shared`
 - **Feature-colocated components** — domain logic lives next to its route, not in a global folder
 - **Zero duplication** — types and validators defined once, consumed everywhere
@@ -38,7 +38,7 @@ a senior frontend engineer would apply in a SaaS or ERP product:
 |---|---|
 | **Routing** | Next.js App Router with `(protected)` / `(public)` route groups |
 | **Auth guard** | Middleware-based session validation via `jose` (JWT) |
-| **Server Actions** | Mutations handled server-side with `revalidatePath` after every write |
+| **Server Actions** | Server-side mutations with revalidation; legacy client-service mutations remain during the migration |
 | **Server State** | TanStack Query v5 — query keys, invalidation, optimistic updates |
 | **Forms** | React Hook Form v7 + Zod v4, schema imported from `@mini-erp/shared` |
 | **Tables** | TanStack Table v8 — sortable, filterable, paginated data grids |
@@ -46,10 +46,10 @@ a senior frontend engineer would apply in a SaaS or ERP product:
 | **Charts** | Recharts for dashboard analytics |
 | **Theming** | `next-themes` with light/dark mode support |
 | **API Layer** | Axios-based typed service clients with a reverse proxy (`proxy.ts`) |
-| **Type Safety** | Strict TypeScript 5.9, `declaration: true`, no `any` |
+| **Type Safety** | Strict TypeScript 5.9, shared contracts, and an ongoing migration away from `any` |
 | **i18n** | `next-intl` v4, locale from user preference, keys organized by domain |
 | **Notifications** | `sonner` toasts for all mutation feedback |
-| **Containerization** | Dockerfile with multi-stage build |
+| **Containerization** | Bun-based Dockerfile for the frontend container |
 
 ---
 
@@ -77,10 +77,13 @@ packages/frontend/
 │   │   ├── admin/users/
 │   │   │   ├── components/     \# Domain components (co-located)
 │   │   │   └── page.tsx
-│   │   ├── crm/companies/
+│   │   ├── administration/
+│   │   ├── catalog/
 │   │   ├── crm/contacts/
+│   │   ├── crm/customers/
 │   │   ├── crm/leads/
-│   │   ├── crm/documents/
+│   │   ├── crm/opportunities/
+│   │   ├── crm/suppliers/
 │   │   ├── dashboard/
 │   │   ├── sales/
 │   │   ├── activities/
@@ -88,7 +91,7 @@ packages/frontend/
 │   │   └── system/
 │   └── (public)/               \# Login and unauthenticated routes
 ├── actions/                    \# Server Actions — one file per domain
-├── components/                 \# Global/shared components only
+├── components/                 \# Reusable components; domain components migrate to their route
 │   └── ui/                     \# shadcn/ui primitives (never modified directly)
 ├── hooks/                      \# Custom React hooks
 ├── helpers/                    \# Pure utility functions
@@ -105,14 +108,14 @@ packages/frontend/
 
 ### Component Placement Rule
 
-Domain components are **always co-located with their route**, not dumped in a global folder:
+The target architecture keeps reusable components in `components/` and domain components next to their owning route:
 
 ```
 
 ✅ app/(protected)/crm/leads/components/lead-kanban.tsx
 ✅ app/(protected)/admin/users/components/user-form.tsx
 
-❌ components/lead-kanban.tsx   ← global folder is for shared-only
+❌ components/lead-kanban.tsx   ← domain component; move it to the leads route
 
 ```
 
@@ -184,8 +187,8 @@ Frontend available at **http://localhost:3000**
 ### Environment Variables
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:5000
+API_URL=http://localhost:5000
 ```
 
 
@@ -198,8 +201,9 @@ bun run dev       # Start development server with hot reload
 bun run build     # Production build
 bun run start     # Start production server
 bun run lint      # ESLint check
-bun run check     # TypeScript type-check
 ```
+
+TypeScript checking is currently performed through the Next.js build; there is no separate `check` script in this package yet.
 
 
 ---
@@ -217,14 +221,15 @@ All public functions, hooks, and components carry **mandatory JSDoc** in English
 export function useLeads(filters: LeadFilters): UseQueryResult<PaginatedLeads> { ... }
 ```
 
-Key conventions enforced across the codebase:
+Target conventions for the codebase (the migration is still in progress):
 
 - **No `any`** — strict TypeScript everywhere
 - **No local type duplication** — domain types live in `@mini-erp/shared`, UI-only types in `types/`
-- **No CSS modules or inline styles** — Tailwind utility classes only
+- **No CSS modules or inline styles** — Tailwind utility classes only; existing inline styles are being removed
 - **No global state libraries** — TanStack Query for server state, `useState`/Context for UI state
-- **Every mutation revalidates** — `lib/server/revalidate.ts` called after every Server Action
-- **Every folder has a barrel** — `index.ts` with named exports
+- **Server Actions for writes** — new mutations should use Server Actions; legacy client-service mutations are being migrated
+- **Revalidation after writes** — Server Actions use `lib/server/revalidate.ts`; client mutations invalidate their query cache where applicable
+- **Barrels where useful** — reusable folders expose `index.ts` exports where appropriate
 
 ---
 

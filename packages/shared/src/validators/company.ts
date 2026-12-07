@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   companyIdBaseSchema,
   countryCodeBaseSchema,
-  inputJsonValueSchema,
+  jsonValueSchema,
   userIdSchema,
 } from "./base";
 import { createIdSchema } from "./primitives/id";
@@ -122,7 +122,7 @@ const baseCompanyShape = z.object({
   // ===== Custom fields =====
 
   /** Arbitrary JSON payload for tenant-specific extensions. */
-  customFields: inputJsonValueSchema.optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 
   /** Nested legal address, accepted inline at creation time. */
   legalAddress: createNestedAddressSchema,

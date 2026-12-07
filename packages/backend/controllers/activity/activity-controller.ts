@@ -16,7 +16,13 @@ import {
   sendPaginatedResponse,
   sendSuccess,
 } from "@/utils/response-utils";
-import { clean, parseOptionalDate, withTenantScope, withTenantId } from "@/helpers/prisma-helper";
+import {
+  clean,
+  parseOptionalDate,
+  withTenantScope,
+  withTenantId,
+  toJsonField,
+} from "@/helpers/prisma-helper";
 import { completeActivity as completeActivityService } from "../../services/activity/activity-service";
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
@@ -316,7 +322,13 @@ export const createActivity = async (c: Context<AppBindings>) => {
   }
 
   const activity = await prisma.activity.create({
-    data: { ...data, createdByUserId: userId, tenantId },
+    data: {
+      ...data,
+      attachments: toJsonField(data.attachments),
+      customFields: toJsonField(data.customFields),
+      createdByUserId: userId,
+      tenantId,
+    },
     include: {
       customer: { include: { company: { include: { country: true } } } },
       supplier: { include: { company: { include: { country: true } } } },
@@ -349,7 +361,11 @@ export const updateActivity = async (c: Context<AppBindings>) => {
 
   const activity = await prisma.activity.update({
     where: { id },
-    data,
+    data: {
+      ...data,
+      attachments: toJsonField(data.attachments),
+      customFields: toJsonField(data.customFields),
+    },
     include: {
       customer: { include: { company: { include: { country: true } } } },
       supplier: { include: { company: { include: { country: true } } } },

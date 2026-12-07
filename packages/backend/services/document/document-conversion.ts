@@ -11,6 +11,7 @@ import {
   DOCUMENT_CONVERSION_MAP,
   Decimal,
   isInboundDocumentType,
+  jsonValueSchema,
   type CloneDocumentInput,
   type ConvertDocumentInput,
   type CreateDocumentInput,
@@ -156,7 +157,8 @@ function buildDerivedInput(args: {
     notes: args.notes ?? source.notes,
     internalNotes: source.internalNotes,
     termsAndConditions: source.termsAndConditions,
-    customFields: source.customFields,
+    customFields:
+      source.customFields === null ? undefined : jsonValueSchema.parse(source.customFields),
     lines: args.copies.map((copy) => copy.input),
     dueDate: undefined,
     deliveryDate: undefined,

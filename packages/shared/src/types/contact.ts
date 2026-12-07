@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   checkEmailSchema,
   companyContactFieldsSchema,
+  companyContactParamsSchema,
   contactIdSchema,
   contactQuerySchema,
   createCompanyContactSchema,
@@ -109,6 +110,7 @@ export type CompanyContactFields = z.infer<typeof companyContactFieldsSchema>;
 
 export type ContactQueryInput = z.infer<typeof contactQuerySchema>;
 export type ContactIdParam = z.infer<typeof contactIdSchema>;
+export type CompanyContactParams = z.infer<typeof companyContactParamsSchema>;
 export type SetPrimaryContactIdParams = z.infer<typeof setPrimaryContactSchema>;
 export type CheckEmailInput = z.infer<typeof checkEmailSchema>;
 export type ToggleContactActiveInput = z.infer<typeof toggleContactActiveSchema>;

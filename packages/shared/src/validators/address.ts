@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createCuidSchema } from "./primitives/id";
-import { countryCodeBaseSchema, inputJsonValueSchema } from "./base";
+import { countryCodeBaseSchema, jsonValueSchema } from "./base";
 import { phoneSchema } from "./primitives/string";
 import { queryBooleanSchema } from "./query/params";
 import { paginationSchema, querySortOrderSchema } from "./query";
@@ -55,7 +55,7 @@ export const createAddressSchema = z
       .nullable(),
     phone: phoneSchema.optional().nullable(),
     isPrimary: z.boolean().default(false),
-    openingHours: inputJsonValueSchema.optional().nullable(),
+    openingHours: jsonValueSchema.optional().nullable(),
     notes: z.string().max(500, "Note non possono superare 500 caratteri").optional().nullable(),
   })
   .strict();

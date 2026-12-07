@@ -1,10 +1,6 @@
 // packages/shared/src/validators/index.ts
 // Primitives
-export * from "./primitives/decimal";
-export * from "./primitives/id";
-export * from "./primitives/date";
-export * from "./primitives/string";
-export * from "./primitives/identifier";
+export * from "./primitives";
 
 // Business
 export * from "./business";

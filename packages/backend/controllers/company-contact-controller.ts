@@ -8,17 +8,13 @@ import {
   sendSuccess,
 } from "../utils/response-utils";
 import { getValidatedBody, getValidatedParams } from "@/helpers/validated-context";
-import { AppBindings } from "@/lib/hono-app";
-import { CreateCompanyContactInput, UpdateCompanyContactInput } from "@mini-erp/shared/types";
+import type { AppBindings } from "@/lib/hono-app";
+import type {
+  CompanyContactParams,
+  CreateCompanyContactInput,
+  UpdateCompanyContactInput,
+} from "@mini-erp/shared/types";
 import { getContactCompaniesInclude } from "@/helpers/contact-helper";
-import { z } from "zod";
-import { companyContactParamsSchema } from "@/validators/company-contact-validator";
-
-// ============================================================================
-// PARAM TYPE (locale al controller)
-// ============================================================================
-
-type CompanyContactParams = z.infer<typeof companyContactParamsSchema>;
 
 // ============================================================================
 // CREATE

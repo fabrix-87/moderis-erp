@@ -1,7 +1,7 @@
 // packages/shared/src/validators/forms/company-form.ts
 import { z } from "zod";
 
-import { countryCodeBaseSchema, inputJsonValueSchema, userIdSchema } from "../base";
+import { countryCodeBaseSchema, jsonValueSchema, userIdSchema } from "../base";
 import { createCuidSchema, createIdSchema } from "../primitives/id";
 import {
   eoriNumberSchema,
@@ -56,7 +56,7 @@ export const companyFormSchema = z.object({
   mainPhone: phoneSchema.optional().nullable(),
   mainWebsite: urlSchema(false, 255).optional().nullable(),
   assignedUserId: userIdSchema.optional().nullable(),
-  customFields: inputJsonValueSchema.optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 
   legalAddress: createNestedAddressSchema,
 

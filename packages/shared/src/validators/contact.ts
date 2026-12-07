@@ -45,14 +45,21 @@ export const companyContactFieldsSchema = z.object({
   isPrimaryContact: z.boolean().default(false),
 });
 
+const companyContactIdsSchema = z.object({
+  contactId: contactIdBaseSchema,
+  companyId: companyIdBaseSchema,
+});
+
+/**
+ * Composite param schema for routes using /:contactId/:companyId.
+ */
+export const companyContactParamsSchema = companyContactIdsSchema;
+
 /**
  * Schema for creating a CompanyContact link (associating an existing contact to a company).
  */
 export const createCompanyContactSchema = companyContactFieldsSchema
-  .extend({
-    contactId: contactIdBaseSchema,
-    companyId: companyIdBaseSchema,
-  })
+  .extend(companyContactIdsSchema.shape)
   .strict();
 
 /**

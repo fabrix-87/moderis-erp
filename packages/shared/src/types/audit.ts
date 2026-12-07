@@ -41,9 +41,9 @@ export type AuditLog = {
   userId: number | null;
   user?: User | null;
   username: string;
-  changes: Record<string, any>;
+  changes: ChangeDetail;
   description: string | null;
-  metadata: Record<string, any> | null;
+  metadata: JSON | null;
   ipAddress: string | null;
   userAgent: string | null;
   requestId: string | null;
@@ -73,7 +73,7 @@ export type SecurityEvent = {
   userAgent: string | null;
   location: string | null;
   description: string;
-  details: Record<string, any> | null;
+  details: JSON | null;
   actionTaken: string | null;
   resolved: boolean;
   resolvedAt: Date | null;
@@ -139,8 +139,8 @@ export type AuditLogListItem = {
  */
 export interface ChangeDetail {
   field: string;
-  oldValue: any;
-  newValue: any;
+  oldValue: string | number;
+  newValue: string | number;
   displayName?: string; // Human-readable field name
 }
 
@@ -286,7 +286,7 @@ export interface ComplianceReport {
 export interface EntityAuditTrail {
   entityType: string;
   entityId: number;
-  currentState: Record<string, any>;
+  currentState: Record<string, string | number>;
   history: {
     version: number;
     timestamp: Date;
@@ -294,7 +294,7 @@ export interface EntityAuditTrail {
     userId: number | null;
     username: string;
     changes: ChangeDetail[];
-    snapshot: Record<string, any>; // Full state at this version
+    snapshot: Record<string, string | number>; // Full state at this version
   }[];
   canRestore: boolean;
   totalVersions: number;

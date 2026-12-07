@@ -30,10 +30,12 @@ export const taxRuleIdBaseSchema = createIdSchema("Tax Rule ID non valido");
 export const languageIdBaseSchema = createIdSchema("Language ID non valido");
 export const manufacturerIdBaseSchema = createCuidSchema("ID Manufacturer not valid");
 export const priceListIdBaseSchema = createCuidSchema("PriceList ID not valid");
-export const priceListItemIdBaseSchema  = createCuidSchema("PriceListItem ID not valid");
+export const priceListItemIdBaseSchema = createCuidSchema("PriceListItem ID not valid");
 
 export const salesChannelIdBaseSchema = createCuidSchema("Sales Channel ID non valido");
-export const productChannelSettingsIdBaseSchema = createCuidSchema("Channel Settings ID non valido");
+export const productChannelSettingsIdBaseSchema = createCuidSchema(
+  "Channel Settings ID non valido",
+);
 export const productPackItemIdBaseSchema = createCuidSchema("Pack Item ID non valido");
 export const productSupplierIdBaseSchema = createCuidSchema("Product Supplier ID non valido");
 export const productUomIdBaseSchema = createCuidSchema("Product UoM ID non valido");
@@ -59,14 +61,8 @@ export const countryCodeBaseSchema = z
   .regex(/^[A-Z]{2}$/, "Il country code deve contenere solo lettere maiuscole")
   .trim();
 
-// Definisci uno schema compatibile con InputJsonValue di Prisma
-export const inputJsonValueSchema: z.ZodType<any> = z.lazy(() =>
-  z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.null(),
-    z.record(z.string(), inputJsonValueSchema),
-    z.array(inputJsonValueSchema),
-  ]),
-);
+/**
+ * JSON-serializable value (string, finite number, boolean, null, array, plain object).
+ * Backed by Zod's built-in recursive JSON schema: no Prisma dependency, no `any`.
+ */
+export const jsonValueSchema = z.json();

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { carrierIdBaseSchema, inputJsonValueSchema, supplierIdBaseSchema } from "./base";
+import { carrierIdBaseSchema, jsonValueSchema, supplierIdBaseSchema } from "./base";
 import { emptyStringToNull } from "./primitives/string";
 import { limitSchema, pageSchema, sortOrderSchema } from "./query/pagination";
 import { queryBooleanOrAllSchema } from "./query/params";
@@ -64,7 +64,7 @@ const carrierShape = z.object({
   trackingUrlTemplate: trackingUrlTemplateSchema.nullish(),
   position: z.number().int().nonnegative("Position non può essere negativa"),
   active: z.boolean(),
-  customFields: inputJsonValueSchema.nullish(),
+  customFields: jsonValueSchema.nullish(),
 });
 
 /** Schema for creating a Carrier. */

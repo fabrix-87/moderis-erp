@@ -28,7 +28,7 @@ import {
   sendNotFound,
   sendSuccess,
 } from "@/utils/response-utils";
-import { withTenantId } from "@/helpers/prisma-helper";
+import { toJsonField, withTenantId } from "@/helpers/prisma-helper";
 import { NotFoundError } from "@/utils/app-error-utils";
 
 export const getAllAddresses = async (c: Context<AppBindings>) => {
@@ -96,7 +96,10 @@ export const createAddress = async (c: Context<AppBindings>) => {
     }
 
     return tx.companyAddress.create({
-      data,
+      data: {
+        ...data,
+        openingHours: toJsonField(data.openingHours),
+      },
       include: getAddressInclude(),
     });
   });
@@ -126,7 +129,10 @@ export const updateAddress = async (c: Context<AppBindings>) => {
 
   const address = await prisma.companyAddress.update({
     where: { id },
-    data: data,
+    data: {
+      ...data,
+      openingHours: toJsonField(data.openingHours),
+    },
     include: getAddressInclude(),
   });
   return sendSuccess(c, address, { message: "Indirizzo aggiornato" });

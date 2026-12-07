@@ -1,7 +1,7 @@
 // ============ API Response Types ============
 export type ApiStatus = "success" | "fail" | "error";
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T> {
   status: ApiStatus,
   message?: string;
   data: T;

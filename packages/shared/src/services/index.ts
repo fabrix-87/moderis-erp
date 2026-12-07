@@ -1,1 +1,1 @@
-export * from './tax/tax-calculator'
+export * from "./tax";

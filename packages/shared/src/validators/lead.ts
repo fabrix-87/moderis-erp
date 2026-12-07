@@ -4,7 +4,7 @@ import { isoDateSchema } from "./primitives/date";
 import { createDecimalSchema } from "./primitives/decimal";
 import {
   countryCodeBaseSchema,
-  inputJsonValueSchema,
+  jsonValueSchema,
   leadIdBaseSchema,
   userIdSchema,
 } from "./base";
@@ -184,7 +184,7 @@ export const leadShape = z.object({
   competitors: z.string().max(5000).optional().nullable(),
 
   // Custom fields
-  customFields: inputJsonValueSchema.optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 });
 
 /**

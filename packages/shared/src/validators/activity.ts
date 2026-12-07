@@ -4,6 +4,7 @@ import {
   activityIdBaseSchema,
   contactIdBaseSchema,
   customerIdBaseSchema,
+  jsonValueSchema,
   leadIdBaseSchema,
   opportunityIdBaseSchema,
   supplierIdBaseSchema,
@@ -81,10 +82,10 @@ const activityBaseSchema = z.object({
   followUpActivityId: activityIdBaseSchema.optional().nullable(),
 
   // Allegati e note
-  attachments: z.any().optional().nullable(),
+  attachments: jsonValueSchema.nullish(),
   internalNotes: z.string().optional().nullable(),
   result: z.string().optional().nullable(),
-  customFields: z.any().optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 });
 
 /**
@@ -291,7 +292,7 @@ export const createActivityTemplateSchema = z
     defaultSubject: z.string().max(255).trim(),
     defaultDescription: z.string().optional().nullable(),
 
-    checklist: z.any().optional().nullable(),
+    checklist: jsonValueSchema.optional().nullable(), 
     active: z.boolean().default(true),
   })
   .strict();

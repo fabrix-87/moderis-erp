@@ -3,7 +3,7 @@ import { createCuidSchema } from "./primitives/id";
 import { isoDateSchema } from "./primitives/date";
 import {
   customerIdBaseSchema,
-  inputJsonValueSchema,
+  jsonValueSchema,
   languageIdBaseSchema,
   leadIdBaseSchema,
   opportunityIdBaseSchema,
@@ -171,7 +171,7 @@ export const opportunityShape = z.object({
   proposedProducts: z.array(proposedProductSchema).optional().nullable().default([]),
 
   notes: z.string().trim().optional(),
-  customFields: inputJsonValueSchema.optional().nullable(),
+  customFields: jsonValueSchema.optional().nullable(),
 });
 
 /**

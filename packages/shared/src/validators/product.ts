@@ -12,7 +12,7 @@ import {
 import {
   attributeGroupIdBaseSchema,
   attributeIdBaseSchema,
-  inputJsonValueSchema,
+  jsonValueSchema,
   languageIdBaseSchema,
   manufacturerIdBaseSchema,
   productCategoryIdBaseSchema,
@@ -104,7 +104,7 @@ const variantBaseShape = {
   isDefault: z.boolean(),
   active: z.boolean(),
   availableForOrder: z.boolean(),
-  metadata: inputJsonValueSchema.nullish(),
+  metadata: jsonValueSchema.nullish(),
 
   /** Attribute values of this variant, one per axis. combinationKey is computed server-side. */
   attributeIds: z.array(attributeIdBaseSchema).max(MAX_PRODUCT_VARIANT_AXES),

@@ -42,10 +42,8 @@ import {
   getValidatedParams,
   getValidatedQuery,
 } from "@/helpers/validated-context";
-import { withTenantScope } from "@/helpers/prisma-helper";
-import {
-  createInitialCompanyVersion,
-} from "@/helpers/company-version-helper";
+import { toJsonField, withTenantScope } from "@/helpers/prisma-helper";
+import { createInitialCompanyVersion } from "@/helpers/company-version-helper";
 import { upsertLegalAddress } from "@/helpers/address-helper";
 import { ConflictError } from "@/utils/app-error-utils";
 
@@ -220,7 +218,7 @@ export const updateCustomer = async (c: Context<AppBindings>) => {
   const tenantId = getRequiredTenantId(c);
   const languageId = getRequiredLanguageId(c);
 
-  console.debug(data)
+  console.debug(data);
 
   const existing = await prisma.customer.findFirst({
     where: withTenantScope(tenantId, { id }),
@@ -283,7 +281,10 @@ export const updateCustomerCompany = async (c: Context<AppBindings>) => {
       companyId: customer.companyId,
       tenantId,
       userId,
-      companyScalarData,
+      companyScalarData: {
+        ...companyScalarData,
+        customFields: toJsonField(companyScalarData.customFields),
+      },
       legalAddress,
       storicize,
     });

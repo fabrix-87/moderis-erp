@@ -2,11 +2,13 @@ import type { DocumentLine } from "@/generated/prisma/client";
 import {
   Decimal,
   calculateDiscount,
+  jsonValueSchema,
   roundCurrency,
   type CreateDocumentLineInput,
 } from "@mini-erp/shared";
 import type { ResolvedLinePricing } from "@/types";
 import { ValidationError } from "@/utils/app-error-utils";
+import { toJsonField } from "@/helpers/prisma-helper";
 
 /** A persisted line prepared for creation in a derived document. */
 export interface CopiedLine {
@@ -58,6 +60,8 @@ export function copyLine(source: DocumentLine, quantity: Decimal.Value): CopiedL
       },
       input: {
         ...common,
+        customFields:
+          common.customFields === null ? undefined : jsonValueSchema.parse(common.customFields),
         productVariantId: null,
         warehouseId: null,
         lineType: source.lineType,
@@ -97,6 +101,8 @@ export function copyLine(source: DocumentLine, quantity: Decimal.Value): CopiedL
     },
     input: {
       ...common,
+      customFields:
+        common.customFields === null ? undefined : jsonValueSchema.parse(common.customFields),
       lineType: source.lineType,
       quantity: qty.toFixed(6),
       unit: source.unit,

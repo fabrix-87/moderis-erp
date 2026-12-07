@@ -45,7 +45,12 @@ import {
   getValidatedParams,
   getValidatedQuery,
 } from "@/helpers/validated-context";
-import { withTenantScope, withSoftDelete, withTenantId } from "@/helpers/prisma-helper";
+import {
+  withTenantScope,
+  withSoftDelete,
+  withTenantId,
+  toJsonField,
+} from "@/helpers/prisma-helper";
 import { createInitialCompanyVersion } from "@/helpers/company-version-helper";
 import { upsertLegalAddress } from "@/helpers/address-helper";
 import { ConflictError, NotFoundError } from "@/utils/app-error-utils";
@@ -280,7 +285,10 @@ export const updateSupplierCompany = async (c: Context<AppBindings>) => {
       companyId: supplier.companyId,
       tenantId,
       userId,
-      companyScalarData,
+      companyScalarData: {
+        ...companyScalarData,
+        customFields: toJsonField(companyScalarData.customFields),
+      },
       legalAddress,
       storicize,
     });

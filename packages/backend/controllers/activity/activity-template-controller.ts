@@ -18,6 +18,7 @@ import {
   clean,
   connectOrDisconnectById,
   toDate,
+  toJsonField,
   toRequiredDate,
 } from "../../helpers/prisma-helper";
 import { Context } from "hono";
@@ -84,7 +85,12 @@ export const getActivityTemplateById = async (c: Context<AppBindings>) => {
 export const createActivityTemplate = async (c: Context<AppBindings>) => {
   const data = getValidatedBody<CreateActivityTemplateInput>(c);
 
-  const template = await prisma.activityTemplate.create({ data });
+  const template = await prisma.activityTemplate.create({
+    data: {
+      ...data,
+      checklist: toJsonField(data.checklist),
+    },
+  });
 
   return sendCreated(c, template, "Template creato con successo");
 };
