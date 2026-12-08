@@ -1,7 +1,5 @@
 // packages/shared/src/types/user.ts
 import { z } from "zod";
-import type { Permission, Role } from "./role";
-import type { Language } from "./language";
 import { Gender, UserMembershipStatus } from "../constants/user";
 import {
   // Auth
@@ -94,7 +92,7 @@ export type UserListItem = {
   twoFactorEnabled: boolean;
   preferredLanguageId: number | null;
   details: UserDetailsSummary | null;
-  currentTenant: UserCurrentMembership | null;
+  currentTenant: UserCurrentMembership;
   availableTenants: UserMembership[];
   lastLogin: Date | null;
   createdAt: Date;

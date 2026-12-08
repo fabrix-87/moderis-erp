@@ -9,4 +9,4 @@ export interface ComboboxOption {
   description?: string;
 }
 
-export * from './ui/toolbar-types'
+export * from "./ui/toolbar-types";

@@ -26,7 +26,7 @@ export interface FilterFieldSearch extends BaseFilterField<"search"> {
 export interface FilterNumberFieldConfig extends BaseFilterField<"number"> {
   min?: number;
   max?: number;
-  step?: number | "any";
+  step?: number;
   resetPageOnChange?: boolean;
 }
 
