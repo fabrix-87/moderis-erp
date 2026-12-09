@@ -48,6 +48,7 @@ export type ManufacturerCustomFields = z.infer<typeof manufacturerCustomFieldsSc
 
 export type Manufacturer = {
   id: string;
+  image?: string;
   name: string;
   active?: boolean;
   customFields?: ManufacturerCustomFields;

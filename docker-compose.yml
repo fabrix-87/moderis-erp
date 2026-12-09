@@ -1,3 +1,4 @@
+name: moderis-local
 services:
   # --- 1. Database: PostgreSQL ---
   postgres:
@@ -92,5 +93,13 @@ networks:
 
 volumes:
   postgres_data:
+    external: true
+    name: mini-erp-local_postgres_data
+
   redis_data:
+    external: true
+    name: mini-erp-local_redis_data
+
   minio_data:
+    external: true
+    name: mini-erp-local_minio_data

@@ -111,5 +111,20 @@
         "refurbished": "Ricondizionato"
       }
     }
+  },
+  "manufacturer": {
+    "title": "Gestione Brands",
+    "description": "Gestione dei brand presenti nel catalogo.",
+    "noResults":"Nessun risultato",
+    "itemLabel": "Brands",
+    "tableFields": {
+      "name": "Nome",
+      "active": "Attivo",
+      "createdAt": "Data Creazione"
+    },
+    "deleteDialog": {
+      "title": "Elimina Brand",
+      "description": "Sei sicuro di voler eliminare questo brand?"
+    }
   }
 }

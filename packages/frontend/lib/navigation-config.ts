@@ -93,7 +93,7 @@ export const NAVIGATION_TREE: readonly NavigationSectionConfig[] = [
         icon: Layers,
         descKey: "desc_categories",
       },
-      { nameKey: "brands", href: "/catalog/brands", icon: Tag, descKey: "desc_brands" },
+      { nameKey: "manufacturers", href: "/catalog/manufacturers", icon: Tag, descKey: "desc_manufacturers" },
     ],
   },
   {

@@ -1,15 +1,10 @@
-import { NotFoundError, BadRequestError, ConflictError } from "../utils/app-error-utils";
+import { BadRequestError } from "../utils/app-error-utils";
 import { prisma } from "../config/prisma-config";
 import { Prisma } from "../generated/prisma/client";
 
-import { sendCreated, sendDeleted, sendSuccess } from "@/utils/response-utils";
+import { sendSuccess } from "@/utils/response-utils";
 
-import type {
-  CreateManufacturerInput,
-  ManufacturerIdParam,
-  ProductIdParam,
-  UpdateManufacturerInput,
-} from "@mini-erp/shared";
+import type { ProductIdParam } from "@mini-erp/shared";
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
 import {
@@ -25,7 +20,7 @@ export * from "./product/product-variant-controller";
 export * from "./product/product-translation-controller";
 export * from "./product/product-image-controller";
 export * from "./product/product-category-controller";
-export * from "./product/product-manufactur-controller";
+export * from "./product/product-manufacturer-controller";
 
 /**
  * @desc    Activates a draft product or reactivates an archived product
@@ -50,7 +45,6 @@ export const archiveProduct = async (c: Context<AppBindings>): Promise<Response>
 
   return sendSuccess(c, await changeProductStatus(tenantId, id, "archive"));
 };
-
 
 // ============================================================================
 // BULK OPERATIONS

@@ -21,7 +21,7 @@
   "catalog": "Catalogo",
   "products": "Prodotti",
   "categories": "Categorie",
-  "brands": "Brand",
+  "manufacturers": "Brand",
 
   "purchasing": "Acquisti",
   "purchase_orders": "Ordini Fornitore",
@@ -67,7 +67,7 @@
   "desc_orders": "Ordini clienti",
   "desc_products": "Catalogo prodotti",
   "desc_categories": "Categorie prodotto",
-  "desc_brands": "Gestione brand",
+  "desc_manufacturers": "Gestione brand",
   "desc_purchase_orders": "Ordini d'acquisto",
   "desc_warehouses": "Gestione magazzini",
   "desc_inventory": "Giacenze",

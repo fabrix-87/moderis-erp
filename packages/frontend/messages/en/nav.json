@@ -20,7 +20,7 @@
   "catalog": "Catalog",
   "products": "Products",
   "categories": "Categories",
-  "brands": "Brands",
+  "manufacturers": "Brands",
 
   "purchasing": "Purchasing",
   "purchase_orders": "Purchase Orders",
@@ -62,7 +62,7 @@
   "desc_orders": "Customer orders",
   "desc_products": "Product catalog",
   "desc_categories": "Product categories",
-  "desc_brands": "Brands management",
+  "desc_manufacturers": "Brands management",
   "desc_purchase_orders": "Purchase orders",
   "desc_warehouses": "Warehouse management",
   "desc_inventory": "Stock levels",

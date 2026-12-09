@@ -11,7 +11,7 @@ import {
   updateManufacturer as updateManufacturerService,
   deleteManufacturer as deleteManufacturerService,
   getManufacturer,
-} from "@/services/product/product-manufactur-service";
+} from "@/services/product/product-manufacturer-service";
 import { sendCreated, sendDeleted, sendSuccess } from "@/utils/response-utils";
 import type {
   CreateManufacturerInput,

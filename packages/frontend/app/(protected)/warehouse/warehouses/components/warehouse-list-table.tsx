@@ -144,7 +144,7 @@ export function WarehouseListTable({
           <TableBody>
             {warehouses.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
                   {t("noResults")}
                 </TableCell>
               </TableRow>

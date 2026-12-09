@@ -42,7 +42,7 @@ export async function getManufacturers(
       id: true,
       name: true,
       active: true,
-      customFields: true,
+      //customFields: true,
       createdAt: true,
       updatedAt: true,
     },
@@ -51,10 +51,13 @@ export async function getManufacturers(
     skip: (page - 1) * limit,
   });
 
+  return manufacturers;
+  /*
   return manufacturers.map(({ customFields, ...manufacturer }) => ({
     ...manufacturer,
     customFields: manufacturerCustomFieldsSchema.parse(customFields),
   }));
+  */
 }
 
 /**
