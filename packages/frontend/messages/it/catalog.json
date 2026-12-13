@@ -112,19 +112,63 @@
       }
     }
   },
-  "manufacturer": {
+  "manufacturers": {
     "title": "Gestione Brands",
     "description": "Gestione dei brand presenti nel catalogo.",
-    "noResults":"Nessun risultato",
+    "noResults": "Nessun risultato",
     "itemLabel": "Brands",
+    "createNewButton": "Crea Nuovo Brand",
     "tableFields": {
       "name": "Nome",
       "active": "Attivo",
-      "createdAt": "Data Creazione"
+      "createdAt": "Data Creazione",
+      "updatedAt": "Ultima modifica"
     },
+    "form": {
+      "placeholders": {
+        "name": "Nome del Brand"
+      },
+      "logo": {
+        "title": "Logo del brand",
+        "description": "Predisposizione per il caricamento del logo del brand.",
+        "label": "Immagine",
+        "notAvailable": "Il caricamento del logo sarà disponibile in una prossima versione."
+      },
+      "customFields": {
+        "title": "Campi personalizzati",
+        "description": "Aggiungi informazioni aggiuntive per questo brand.",
+        "add": "Aggiungi campo",
+        "item": "Campo {index}",
+        "field": "Campo",
+        "fieldPlaceholder": "Es. manufacturerCode",
+        "value": "Valore",
+        "valuePlaceholder": "Inserisci un valore",
+        "remove": "Rimuovi campo {index}",
+        "empty": "Nessun campo personalizzato aggiunto."
+      }
+    },
+    "toolbar": {
+      "ariaLabel": "Gestione Brands"
+    },
+    "filters": {
+      "searchPlaceholder": "Cerca brand..."
+    },
+    "newManufacturer": "Nuovo Brand",
+    "editManufacturer": "Modifica Brand: {name}",
+    "deleteManufacturer": "Elimina Brand",
+    "newManufacturerDescription": "Aggiungi un nuovo brand al catalogo.",
+    "editManufacturerDescription": "Modifica i dettagli di un brand esistente.",
     "deleteDialog": {
       "title": "Elimina Brand",
       "description": "Sei sicuro di voler eliminare questo brand?"
-    }
+    },
+    "createSuccess": "Brand creato",
+    "createError": "Errore durante la creazione del brand",
+    "updateSuccess": "Brand aggiornato",
+    "updateError": "Errore durante l'aggiornamento del brand",
+    "deleteSuccess": "Brand eliminato",
+    "deleteError": "Errore durante l'eliminazione del brand",
+    "toggleActiveSuccess": "Stato del brand aggiornato",
+    "toggleActiveError": "Errore durante l'aggiornamento dello stato del brand"
   }
 }

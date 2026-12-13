@@ -34,6 +34,7 @@ export * from "./product-channel";
 export * from "./product-pack";
 export * from "./product-supplier";
 export * from "./product-uom";
+export * from "./manufacturer";
 export * from "./warehouse";
 export * from "./attribute";
 export * from "./lead";

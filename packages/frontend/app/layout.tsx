@@ -7,10 +7,10 @@ import { getLocale, getMessages, getTimeZone } from "next-intl/server";
 import { cn } from "@/lib/utils";
 
 const robotoHeading = Roboto({
-  weight: ["400", "500", "700"], 
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
   variable: "--font-heading",
-  preload: false, 
+  preload: false,
 });
 
 const dmSans = DM_Sans({
@@ -31,7 +31,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const timeZone = await getTimeZone();
 
   return (
-    <html lang="{lang}" suppressHydrationWarning data-scroll-behavior="smooth" className={cn(robotoHeading.variable)}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={cn(robotoHeading.variable)}
+    >
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="theme-color" content="#5d87ff" />
@@ -44,4 +49,3 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     </html>
   );
 }
-

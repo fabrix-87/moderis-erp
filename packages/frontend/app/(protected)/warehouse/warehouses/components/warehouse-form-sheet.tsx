@@ -26,7 +26,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Toggle } from "@/components/ui/toggle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CreateWarehouseFormValues,
@@ -245,7 +244,7 @@ export function WarehouseFormSheet({
                             <SupplierCombobox
                               value={field.value ?? ""}
                               disabled={!showSupplier}
-                              container={sheetContainerRef}
+                              portalContainer={sheetContainerRef}
                               onValueChange={(value) => {
                                 field.onChange(value || null);
                               }}

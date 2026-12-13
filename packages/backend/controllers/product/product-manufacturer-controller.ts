@@ -10,6 +10,7 @@ import {
   createManufacturer as createManufacturerService,
   updateManufacturer as updateManufacturerService,
   deleteManufacturer as deleteManufacturerService,
+  toggleManufacturerActive as toggleManufacturerActiveService,
   getManufacturer,
 } from "@/services/product/product-manufacturer-service";
 import { sendCreated, sendDeleted, sendSuccess } from "@/utils/response-utils";
@@ -92,4 +93,19 @@ export const deleteManufacturer = async (c: Context<AppBindings>) => {
 
   await deleteManufacturerService(tenantId, id);
   return sendDeleted(c);
+};
+
+/**
+ * Toggles the active status of a manufacturer in the current tenant.
+ * Requires an authenticated request with a resolved tenant context.
+ *
+ * @desc Toggle the active status of a manufacturer
+ * @route PATCH /api/products/manufacturers/:id/toggle-active
+ * @access Protected (product:update, product:manage)
+ */
+export const toggleManufacturerActive = async (c: Context<AppBindings>) => {
+  const { id } = getValidatedParams<ManufacturerIdParam>(c);
+  const tenantId = getRequiredTenantId(c);
+
+  return sendSuccess(c, await toggleManufacturerActiveService(tenantId, id));
 };

@@ -1,19 +1,16 @@
 import { z } from "zod";
 import {
-  createManufacturerSchema,
   createProductCategorySchema,
   createProductImageSchema,
   createProductSchema,
   createProductVariantSchema,
   createProductTranslationSchema,
-  manufacturerIdSchema,
   productCategoryIdSchema,
   productIdAsProductIdSchema,
   productIdSchema,
   productImageIdSchema,
   productQuerySchema,
   productVariantIdSchema,
-  updateManufacturerSchema,
   updateProductCategorySchema,
   updateProductImageSchema,
   updateProductSchema,
@@ -22,8 +19,6 @@ import {
   productIdLanguageIdSchema,
   productVariantDetailParamsSchema,
   uploadProductImagesSchema,
-  manufacturerQuerySchema,
-  manufacturerCustomFieldsSchema,
 } from "../validators/product";
 import {
   ProductCondition,
@@ -39,22 +34,11 @@ import { ProductChannelSetting } from "./product-channel";
 import { ProductSupplier } from "./product-supplier";
 import { ProductUom } from "./uom";
 import { ProductVariantAxis } from "./product-variant-axis";
+import { Manufacturer } from "./manufacturer";
 
 // ============================================================================
 // TYPE EXPORTS
 // ============================================================================
-
-export type ManufacturerCustomFields = z.infer<typeof manufacturerCustomFieldsSchema>;
-
-export type Manufacturer = {
-  id: string;
-  image?: string;
-  name: string;
-  active?: boolean;
-  customFields?: ManufacturerCustomFields;
-  createdAt?: Date,
-  updatedAt?: Date,
-};
 
 export type Product = {
   id: string;
@@ -166,14 +150,11 @@ export type UpdateProductImageInput = z.infer<typeof updateProductImageSchema>;
 export type UploadProductImagesInput = z.output<typeof uploadProductImagesSchema>;
 export type CreateProductCategoryInput = z.infer<typeof createProductCategorySchema>;
 export type UpdateProductCategoryInput = z.infer<typeof updateProductCategorySchema>;
-export type CreateManufacturerInput = z.infer<typeof createManufacturerSchema>;
-export type UpdateManufacturerInput = z.infer<typeof updateManufacturerSchema>;
 
 // Type Param
 export type ProductIdParam = z.infer<typeof productIdSchema>;
 export type ProductVariantIdParam = z.infer<typeof productVariantIdSchema>;
 export type ProductImageIdParam = z.infer<typeof productImageIdSchema>;
-export type ManufacturerIdParam = z.infer<typeof manufacturerIdSchema>;
 export type ProductCategoryIdParam = z.infer<typeof productCategoryIdSchema>;
 export type ProductIdAsProductIdParam = z.infer<typeof productIdAsProductIdSchema>;
 export type ProductIdLanguageIdParam = z.infer<typeof productIdLanguageIdSchema>;
@@ -181,7 +162,6 @@ export type ProductVariantDetailParams = z.infer<typeof productVariantDetailPara
 
 // Type Query
 export type ProductQueryInput = z.infer<typeof productQuerySchema>;
-export type ManufacturerQueryInput = z.infer<typeof manufacturerQuerySchema>;
 
 // Type Response
 export type CreateProductResponse = {

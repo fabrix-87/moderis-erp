@@ -32,3 +32,4 @@ export * from "./dashboard";
 export * from "./user-membership";
 export * from "./user-setting";
 export * from "./carrier";
+export * from "./manufacturer";

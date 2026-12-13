@@ -1,0 +1,19 @@
+{
+  "cancel": "Annulla",
+  "save": "Salva",
+  "delete": "Elimina",
+  "edit": "Modifica",
+  "saving": "Salvataggio in corso",
+  "submit": "Invia",
+  "confirm": "Conferma",
+  "close": "Chiudi",
+  "loading": "Caricamento in corso",
+  "error": "Errore",
+  "filters": {
+    "active": {
+      "ALL": "Tutti",
+      "enabled": "Abilitati",
+      "disabled": "Disabilitati"
+    }
+  }
+}

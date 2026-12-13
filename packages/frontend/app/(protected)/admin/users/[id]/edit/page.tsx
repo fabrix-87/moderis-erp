@@ -9,6 +9,7 @@ import Link from "next/link";
 import { getAllRoles } from "@/services/server/role-service";
 import { getAllLanguages } from "@/services/server/language-service";
 import { getDetailRoute } from "@/lib/navigation-routes";
+import { getTranslations } from "next-intl/server";
 
 interface PageProps {
   params: Promise<{
@@ -37,21 +38,8 @@ async function EditUserContent({ userId }: { userId: string }) {
   }
 }
 
-
-
 export default async function EditUserPage({ params }: PageProps) {
-  // Authorization Check
-  try {
-    await requirePermission("user:update");
-  } catch (error) {
-    if (error instanceof ServerApiError && error.statusCode === 401) {
-      redirect("/login");
-    }
-    if (error instanceof ServerApiError && error.statusCode === 403) {
-      redirect("/dashboard");
-    }
-    throw error;
-  }
+  await requirePermission("user:update");
 
   const { id } = await params;
 
@@ -60,7 +48,7 @@ export default async function EditUserPage({ params }: PageProps) {
       <div className="space-y-6">
         {/* Back Navigation */}
         <Link
-          href={getDetailRoute('users', id)}
+          href={getDetailRoute("users", id)}
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -82,20 +70,15 @@ export default async function EditUserPage({ params }: PageProps) {
 
 // Metadata
 export async function generateMetadata({ params }: PageProps) {
-  try {
-    await requirePermission("user:update");
+  const t = await getTranslations("admin.users");
+  await requirePermission("user:update");
 
-    const { id } = await params;
+  const { id } = await params;
 
-    const user = await getUserById(id);
+  const user = await getUserById(id);
 
-    return {
-      title: `Modifica ${user.username} | Mini ERP`,
-      description: `Modifica le informazioni dell'utente ${user.username}`,
-    };
-  } catch {
-    return {
-      title: "Modifica Utente | Mini ERP",
-    };
-  }
+  return {
+    title: `${t("edit.title", { username: user.username })} | ${process.env.APP_NAME}`,
+    description: t("edit.description", { username: user.username }),
+  };
 }

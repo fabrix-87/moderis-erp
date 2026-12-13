@@ -142,7 +142,13 @@ export function WarehouseListTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {warehouses.length === 0 ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                  {tc("feedback.loading")}
+                </TableCell>
+              </TableRow>
+            ) : warehouses.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
                   {t("noResults")}
@@ -168,7 +174,9 @@ export function WarehouseListTable({
                     <div className="flex items-center gap-2">
                       {w.active ? (
                         <Badge variant="outline">{t("enabled")}</Badge>
-                      ): (<Badge variant="destructive">{t("disabled")}</Badge>)}
+                      ) : (
+                        <Badge variant="destructive">{t("disabled")}</Badge>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>

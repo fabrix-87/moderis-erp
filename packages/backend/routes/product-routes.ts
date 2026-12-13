@@ -62,6 +62,7 @@ import {
   bulkDeleteProducts,
   activateProduct,
   archiveProduct,
+  toggleManufacturerActive,
 } from "../controllers/product-controller";
 import { createHonoApp } from "@/lib/hono-app";
 import { requireTenantScope } from "@/middleware/tenant-scope-middleware";
@@ -381,6 +382,19 @@ productRoutes.put(
   validateManufacturerId,
   validateUpdateManufacturer,
   updateManufacturer,
+);
+
+/**
+ * @desc Toggle the active status of a manufacturer
+ * @route PATCH /api/products/manufacturers/:id/toggle-active
+ * @access Protected - [product:update, product:manage]
+ */
+productRoutes.patch(
+  "/manufacturers/:id/toggle-active",
+  requireTenantScope,
+  authorize(["product:update", "product:manage"]),
+  validateManufacturerId,
+  toggleManufacturerActive,
 );
 
 /**

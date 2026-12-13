@@ -1,57 +1,51 @@
 import { z } from "zod";
-import { jsonValueSchema } from "./base";
-import { createIdSchema } from "./primitives";
-import {
-  limitSchema,
-  pageSchema,
-  queryBooleanSchema,
-  sortOrderSchema,
-} from "./query";
+import { manufacturerIdBaseSchema } from "./base";
+import { limitSchema, pageSchema, queryBooleanOrAllSchema } from "./query";
 
 // ============================================================================
 // BASE SCHEMAS
 // ============================================================================
 
-/**
- * Schema per validare ID Manufacturer
- */
-export const manufacturerIdSchema = createIdSchema(
-  "ID Manufacturer non valido",
-);
+// Manufacturer
+export const manufacturerCustomFieldSchema = z.object({
+  field: z.string().trim().min(1),
+  value: z.union([z.string().trim(), z.number()]).nullish(),
+});
+
+export const manufacturerCustomFieldsSchema = z.array(manufacturerCustomFieldSchema);
+
+const manufacturerBaseShape = {
+  name: z.string().trim().min(1, "Il nome è obbligatorio"),
+  active: z.boolean(),
+  customFields: manufacturerCustomFieldsSchema.nullish(),
+};
 
 /**
  * Schema for creating Manufacturer
  */
-export const createManufacturerSchema = z.object({
-  name: z.string(),
-  active: z.boolean().default(true),
-  customFields: jsonValueSchema.optional().nullable(),
-});
+export const createManufacturerSchema = z
+  .object(manufacturerBaseShape)
+  .extend({ active: z.boolean().default(true) })
+  .strict();
 
 /**
  * Schema for updating Manufacturer
  */
-export const updateManufacturerSchema = createManufacturerSchema
-  .partial()
-  .strict();
+export const updateManufacturerSchema = z.object(manufacturerBaseShape).partial().strict();
 
 // ============================================================================
 // QUERY SCHEMAS
 // ============================================================================
 
 export const manufacturerQuerySchema = z.object({
-  name: z.string(),
-  active: queryBooleanSchema,
   page: pageSchema,
   limit: limitSchema,
-  sortOrder: sortOrderSchema,
-  sortBy: z.enum(["id", "name", "createdAt"]).default("id"),
+  search: z.string().nullish(),
+  active: queryBooleanOrAllSchema(),
 });
 
 // ============================================================================
 // PARAM SCHEMAS
 // ============================================================================
 
-export const manufacturerIdParamSchema = z.object({
-  id: manufacturerIdSchema,
-});
+export const manufacturerIdSchema = z.object({ id: manufacturerIdBaseSchema });

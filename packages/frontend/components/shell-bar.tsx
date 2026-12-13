@@ -53,9 +53,10 @@ export function ShellBar({
   }, []);
 
   const isDark = mounted && resolvedTheme === "dark";
+  const appName = process.env.NEXT_PUBLIC_APP_NAME;
 
   const tenantInitial = mounted ? (user?.currentTenant?.name?.[0] ?? "M") : "";
-  const tenantName = mounted ? (user?.currentTenant?.name ?? "Mini ERP") : "Mini ERP";
+  const tenantName = mounted ? (user?.currentTenant?.name ?? appName) : appName;
 
   const firstName = mounted ? (user?.details.firstName ?? "") : "";
   const lastName = mounted ? (user?.details.lastName ?? "") : "";
@@ -136,7 +137,9 @@ export function ShellBar({
             >
               {tenantName}
             </span>
-            <span className={cn("truncate text-[10px] font-medium", brandMetaTone)}>Mini ERP</span>
+            <span className={cn("truncate text-[10px] font-medium", brandMetaTone)}>
+              {appName}
+            </span>
           </div>
         </Link>
 

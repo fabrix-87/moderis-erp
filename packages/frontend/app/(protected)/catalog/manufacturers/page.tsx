@@ -1,10 +1,11 @@
 import { PageHeader } from "@/components/page-header";
 import { checkEntityPermissions, requirePermission } from "@/lib/server/auth";
 import { getAllManufacturers } from "@/services/server/manufacturer-service";
-import { SearchParamsProps } from "@/types/page-types";
+import type { SearchParamsProps } from "@/types/page-types";
 import { ManufacturerQueryInput, manufacturerQuerySchema } from "@mini-erp/shared";
 import { getTranslations } from "next-intl/server";
 import { ManufacturersListPage } from "./components/manufacturer-list-page";
+import type { Metadata } from "next";
 
 export default async function ManufacturersPage({
   searchParams,
@@ -19,7 +20,7 @@ export default async function ManufacturersPage({
     checkEntityPermissions("product"),
   ]);
 
-  const t = await getTranslations("catalog.manufacturer");
+  const t = await getTranslations("catalog.manufacturers");
 
   return (
     <>
@@ -32,4 +33,13 @@ export default async function ManufacturersPage({
       />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalog.manufacturers");
+
+  return {
+    title: `${t("title")} | ${process.env.APP_NAME}`,
+    description: t("description"),
+  };
 }

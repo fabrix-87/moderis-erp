@@ -1,7 +1,8 @@
 import { prisma } from "@/config/prisma-config";
 import { Prisma } from "@/generated/prisma/client";
-import { toJsonField, withTenantId } from "@/helpers/prisma-helper";
+import { toJsonField } from "@/helpers/prisma-helper";
 import { ConflictError, NotFoundError } from "@/utils/app-error-utils";
+import { runSerializableTransaction } from "@/utils/serializable-transaction-utils";
 import type {
   CreateManufacturerInput,
   Manufacturer,
@@ -42,7 +43,7 @@ export async function getManufacturers(
       id: true,
       name: true,
       active: true,
-      //customFields: true,
+      customFields: true,
       createdAt: true,
       updatedAt: true,
     },
@@ -51,13 +52,10 @@ export async function getManufacturers(
     skip: (page - 1) * limit,
   });
 
-  return manufacturers;
-  /*
   return manufacturers.map(({ customFields, ...manufacturer }) => ({
     ...manufacturer,
     customFields: manufacturerCustomFieldsSchema.parse(customFields),
   }));
-  */
 }
 
 /**
@@ -155,6 +153,52 @@ export async function updateManufacturer(
       createdAt: true,
     },
   });
+  return {
+    ...manufacturer,
+    customFields:
+      manufacturer.customFields === null
+        ? []
+        : manufacturerCustomFieldsSchema.parse(manufacturer.customFields),
+  };
+}
+
+/**
+ * Toggles the active status of a manufacturer within the specified tenant.
+ *
+ * @param tenantId - Tenant owning the manufacturer.
+ * @param manufacturerId - Manufacturer identifier.
+ * @returns The updated manufacturer.
+ * @throws NotFoundError If the manufacturer does not exist in the tenant.
+ */
+export async function toggleManufacturerActive(
+  tenantId: string,
+  manufacturerId: string,
+): Promise<Manufacturer> {
+  const manufacturer = await runSerializableTransaction(prisma, async (tx) => {
+    const existingManufacturer = await tx.manufacturer.findUnique({
+      where: { id: manufacturerId, tenantId },
+      select: { active: true },
+    });
+
+    if (!existingManufacturer) {
+      throw new NotFoundError("Manufacturer not found");
+    }
+
+    return tx.manufacturer.update({
+      where: { id: manufacturerId, tenantId },
+      data: {
+        active: !existingManufacturer.active,
+      },
+      select: {
+        id: true,
+        name: true,
+        active: true,
+        customFields: true,
+        createdAt: true,
+      },
+    });
+  });
+
   return {
     ...manufacturer,
     customFields:

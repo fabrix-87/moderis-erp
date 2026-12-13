@@ -9,6 +9,10 @@
         "activeFilterPlaceholder": "Tutti gli stati",
         "all": "Tutti",
         "activeOnly": "Solo attivi",
-        "inactiveOnly": "Solo inattivi"
+        "inactiveOnly": "Solo inattivi",
+        "edit": {
+            "title": "Modifica {username}",
+            "description": "Modifica le informazioni dell'utente {username}"
+        }
     }
 }

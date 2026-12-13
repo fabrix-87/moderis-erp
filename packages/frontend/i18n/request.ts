@@ -43,6 +43,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     "activities",
     "warehouse",
     "settings",
+    "form",
     "ui"
   ];
 

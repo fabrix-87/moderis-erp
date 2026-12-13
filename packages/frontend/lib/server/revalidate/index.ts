@@ -186,3 +186,4 @@ export * from "./contact-revalidate";
 export * from "./company-revalidate";
 export * from "./warehouse-revalidate";
 export * from "./product-revalidate";
+export * from "./manufacturer-revalidate";
