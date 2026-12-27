@@ -27,16 +27,29 @@ import {
 } from "@mini-erp/shared";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 
-interface ManufacturerSheetProps {
-  manufacturer?: Manufacturer;
+type ManufacturerSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  createSubmit?: (data: CreateManufacturerFormValues) => Promise<void>;
-  updateSubmit?: (data: CreateManufacturerFormValues, manufacturerId: string) => Promise<void>;
-}
+} & (
+  | {
+      mode: "create";
+      manufacturer?: never;
+      createSubmit: (data: CreateManufacturerFormValues) => Promise<boolean>;
+      updateSubmit?: never;
+    }
+  | {
+      mode: "edit";
+      manufacturer: Manufacturer;
+      createSubmit?: never;
+      updateSubmit: (
+        data: UpdateManufacturerFormValues,
+        manufacturerId: string,
+      ) => Promise<boolean>;
+    }
+);
 
 export function ManufacturerFormSheet({
   manufacturer,
@@ -49,6 +62,7 @@ export function ManufacturerFormSheet({
   const tf = useTranslations("form");
   const mode = manufacturer ? "edit" : "create";
   const schema = mode === "create" ? createManufacturerSchema : updateManufacturerSchema;
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   if (!createSubmit && !updateSubmit) return <>Handle not found</>;
 
@@ -79,14 +93,12 @@ export function ManufacturerFormSheet({
   const handleFormSubmit = async (
     data: CreateManufacturerFormValues | UpdateManufacturerFormValues,
   ) => {
-    try {
-      if (mode === "edit" && manufacturer?.id && updateSubmit) {
-        await updateSubmit(data as CreateManufacturerFormValues, manufacturer.id);
-      } else if (createSubmit) await createSubmit(data as CreateManufacturerFormValues);
-      onOpenChange(false);
-    } catch (error) {
-      console.error(error);
+    if (mode === "edit" && manufacturer?.id && updateSubmit) {
+      setSubmitSuccess(await updateSubmit(data as CreateManufacturerFormValues, manufacturer.id));
+    } else if (createSubmit) {
+      setSubmitSuccess(await createSubmit(data as CreateManufacturerFormValues));
     }
+    onOpenChange(!submitSuccess);
   };
 
   function handleOpenChange(nextOpen: boolean) {
@@ -149,9 +161,7 @@ export function ManufacturerFormSheet({
                     <h3 id="manufacturer-logo-title" className="text-sm font-semibold">
                       {t("form.logo.title")}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {t("form.logo.description")}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{t("form.logo.description")}</p>
                   </div>
 
                   <div className="rounded-lg border border-dashed p-4">

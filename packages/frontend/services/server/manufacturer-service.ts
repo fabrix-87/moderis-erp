@@ -9,6 +9,7 @@ import type {
   CreateManufacturerFormValues,
   Manufacturer,
   ManufacturerQueryInput,
+  UpdateManufacturerFormValues,
 } from "@mini-erp/shared";
 
 /**
@@ -32,7 +33,7 @@ export async function getManufacturerById(
   id: string,
   revalidate?: number | false,
 ): Promise<Manufacturer> {
-  return serverApi.get<Manufacturer>(`/products/manfacturers/${id}`, {
+  return serverApi.get<Manufacturer>(`/products/manufacturers/${id}`, {
     revalidate: revalidate ?? false,
     tags: [MANUFACTURER_TAGS.detail(id)],
   });
@@ -51,7 +52,7 @@ export async function createManufacturer(
 }
 
 export async function updateManufacturer(
-  data: CreateManufacturerFormValues,
+  data: UpdateManufacturerFormValues,
   id: string,
 ): Promise<ManufacturerSingleApiResponse> {
   return serverApi.put<ManufacturerSingleApiResponse>(`/products/manufacturers/${id}`, data, {

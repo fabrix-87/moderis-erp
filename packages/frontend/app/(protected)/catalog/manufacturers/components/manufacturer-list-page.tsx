@@ -6,6 +6,7 @@ import type {
   Manufacturer,
   ManufacturerQueryInput,
   PaginationInfo,
+  UpdateManufacturerFormValues,
 } from "@mini-erp/shared";
 import { useTranslations } from "next-intl";
 
@@ -33,22 +34,28 @@ export function ManufacturersListPage({
   const [isLoading, setLoading] = useState(false);
   const t = useTranslations("catalog.manufacturers");
 
-  const createSubmit = async (data: CreateManufacturerFormValues) => {
+  const createSubmit = async (data: CreateManufacturerFormValues): Promise<boolean> => {
     const result = await createManufacturerAction(data);
-    if (result.success && result.data) {
-      toast.success(t("createSuccess"));
-    } else {
+
+    if (!result.success || !result.data) {
       toast.error(result.error ?? t("createError"));
+      return false;
     }
+
+    toast.success(t("createSuccess"));
+    return true;
   };
 
-  const updateSubmit = async (data: CreateManufacturerFormValues, id: string) => {
+  const updateSubmit = async (data: UpdateManufacturerFormValues, id: string): Promise<boolean> => {
     const result = await updateManufacturerAction(data, id);
-    if (result.success && result.data) {
-      toast.success(t("updateSuccess"));
-    } else {
+
+    if (!result.success || !result.data) {
       toast.error(result.error ?? t("updateError"));
+      return false;
     }
+
+    toast.success(t("updateSuccess"));
+    return true;
   };
 
   return (
@@ -62,8 +69,10 @@ export function ManufacturersListPage({
             mode: "custom",
             key: "new-manufacturer",
             labelKey: "catalog.manufacturers.createNewButton",
+            hidden: !permissions.canCreate,
             renderSheet: ({ open, onOpenChange }) => (
               <ManufacturerFormSheet
+                mode={"create"}
                 onOpenChange={onOpenChange}
                 open={open}
                 createSubmit={createSubmit}

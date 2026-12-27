@@ -29,7 +29,7 @@ export async function createManufacturerAction(
 }
 
 export async function updateManufacturerAction(
-  data: CreateManufacturerFormValues,
+  data: UpdateManufacturerFormValues,
   id: string,
 ): Promise<ActionResult<Manufacturer>> {
   return withAuth(async () => {

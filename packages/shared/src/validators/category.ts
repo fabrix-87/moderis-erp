@@ -13,8 +13,10 @@ import {
   CATEGORY_CODE_PATTERN,
   RESERVED_CATEGORY_CODES,
   MAX_CATEGORY_DEPTH,
+  type ReservedCategoryCodes,
 } from "../constants/category";
 import { isoDateSchema } from "./primitives";
+import { languageIdBaseSchema, productCategoryIdBaseSchema } from "./base";
 
 // ============================================================================
 // VALIDATION HELPERS
@@ -26,20 +28,11 @@ import { isoDateSchema } from "./primitives";
 const categoryCodeSchema = z
   .string()
   .min(1, "Codice categoria obbligatorio")
-  .max(
-    MAX_CATEGORY_CODE_LENGTH,
-    `Codice max ${MAX_CATEGORY_CODE_LENGTH} caratteri`,
-  )
-  .regex(
-    CATEGORY_CODE_PATTERN,
-    "Codice può contenere solo lettere, numeri, underscore e trattini",
-  )
-  .refine(
-    (code) => !RESERVED_CATEGORY_CODES.includes(code as any),
-    {
-      message: "Codice categoria è riservato",
-    },
-  )
+  .max(MAX_CATEGORY_CODE_LENGTH, `Codice max ${MAX_CATEGORY_CODE_LENGTH} caratteri`)
+  .regex(CATEGORY_CODE_PATTERN, "Codice può contenere solo lettere, numeri, underscore e trattini")
+  .refine((code) => !RESERVED_CATEGORY_CODES.includes(code as ReservedCategoryCodes), {
+    message: "Codice categoria è riservato",
+  })
   .trim();
 
 /**
@@ -48,10 +41,7 @@ const categoryCodeSchema = z
 const slugSchema = z
   .string()
   .max(MAX_CATEGORY_SLUG_LENGTH, `Slug max ${MAX_CATEGORY_SLUG_LENGTH} caratteri`)
-  .regex(
-    SLUG_PATTERN,
-    "Slug può contenere solo lettere minuscole, numeri e trattini",
-  )
+  .regex(SLUG_PATTERN, "Slug può contenere solo lettere minuscole, numeri e trattini")
   .optional()
   .nullable();
 
@@ -59,34 +49,14 @@ const slugSchema = z
 // CATEGORY SCHEMAS
 // ============================================================================
 
-export const categoryIdSchema = createIdSchema("ID Category non valido");
-
 export const createCategorySchema = z
   .object({
-    parentId: categoryIdSchema.optional().nullable(),
-
-    code: categoryCodeSchema.optional().nullable(),
-
+    parentId: productCategoryIdBaseSchema.optional().nullable(),
     active: z.boolean().default(true),
-
-    position: z
-      .number()
-      .int()
-      .nonnegative("Position non può essere negativa")
-      .default(0),
-
-    level: z
-      .number()
-      .int()
-      .nonnegative("Level non può essere negativo")
-      .max(MAX_CATEGORY_DEPTH, `Profondità massima ${MAX_CATEGORY_DEPTH}`)
-      .default(0),
   })
   .strict();
 
-export const updateCategorySchema = createCategorySchema
-  .partial()
-  .strict();
+export const updateCategorySchema = createCategorySchema.partial().strict();
 
 // ============================================================================
 // CATEGORY TRANSLATION SCHEMAS
@@ -94,17 +64,12 @@ export const updateCategorySchema = createCategorySchema
 
 export const createCategoryTranslationSchema = z
   .object({
-    categoryId: categoryIdSchema,
-
-    languageId: createIdSchema("Language ID non valido"),
-
+    categoryId: productCategoryIdBaseSchema,
+    languageId: languageIdBaseSchema,
     name: z
       .string()
       .min(1, "Nome obbligatorio")
-      .max(
-        MAX_CATEGORY_NAME_LENGTH,
-        `Nome max ${MAX_CATEGORY_NAME_LENGTH} caratteri`,
-      )
+      .max(MAX_CATEGORY_NAME_LENGTH, `Nome max ${MAX_CATEGORY_NAME_LENGTH} caratteri`)
       .trim(),
 
     slug: slugSchema,
@@ -115,12 +80,6 @@ export const createCategoryTranslationSchema = z
         MAX_CATEGORY_DESCRIPTION_LENGTH,
         `Descrizione max ${MAX_CATEGORY_DESCRIPTION_LENGTH} caratteri`,
       )
-      .optional()
-      .nullable(),
-
-    linkRewrite: z
-      .string()
-      .max(MAX_CATEGORY_SLUG_LENGTH, `Link max ${MAX_CATEGORY_SLUG_LENGTH} caratteri`)
       .optional()
       .nullable(),
 
@@ -152,15 +111,9 @@ export const updateCategoryTranslationSchema = createCategoryTranslationSchema
 
 export const moveCategorySchema = z
   .object({
-    categoryId: categoryIdSchema,
-
-    newParentId: categoryIdSchema.optional().nullable(),
-
-    newPosition: z
-      .number()
-      .int()
-      .nonnegative("Position non può essere negativa")
-      .optional(),
+    categoryId: productCategoryIdBaseSchema,
+    newParentId: productCategoryIdBaseSchema.optional().nullable(),
+    newPosition: z.number().int().nonnegative("Position non può essere negativa").optional(),
   })
   .strict()
   .refine(
@@ -176,12 +129,12 @@ export const moveCategorySchema = z
 
 export const reorderCategoriesSchema = z
   .object({
-    parentId: categoryIdSchema.optional().nullable(),
+    parentId: productCategoryIdBaseSchema.optional().nullable(),
 
     categoryOrders: z
       .array(
         z.object({
-          categoryId: categoryIdSchema,
+          categoryId: productCategoryIdBaseSchema,
           position: z.number().int().nonnegative(),
         }),
       )
@@ -191,13 +144,13 @@ export const reorderCategoriesSchema = z
 
 export const duplicateCategorySchema = z
   .object({
-    categoryId: categoryIdSchema,
+    categoryId: productCategoryIdBaseSchema,
 
     includeChildren: z.boolean().default(false),
 
     includeProducts: z.boolean().default(false),
 
-    newParentId: categoryIdSchema.optional().nullable(),
+    newParentId: productCategoryIdBaseSchema.optional().nullable(),
   })
   .strict();
 
@@ -208,7 +161,7 @@ export const duplicateCategorySchema = z
 export const bulkUpdateCategoriesSchema = z
   .object({
     categoryIds: z
-      .array(categoryIdSchema)
+      .array(productCategoryIdBaseSchema)
       .min(1, "Seleziona almeno una categoria")
       .max(100, "Massimo 100 categorie per richiesta"),
 
@@ -219,7 +172,7 @@ export const bulkUpdateCategoriesSchema = z
 export const bulkDeleteCategoriesSchema = z
   .object({
     categoryIds: z
-      .array(categoryIdSchema)
+      .array(productCategoryIdBaseSchema)
       .min(1, "Seleziona almeno una categoria")
       .max(100, "Massimo 100 categorie per richiesta"),
 
@@ -232,11 +185,11 @@ export const bulkDeleteCategoriesSchema = z
 export const bulkMoveCategoriesSchema = z
   .object({
     categoryIds: z
-      .array(categoryIdSchema)
+      .array(productCategoryIdBaseSchema)
       .min(1, "Seleziona almeno una categoria")
       .max(100, "Massimo 100 categorie per richiesta"),
 
-    newParentId: categoryIdSchema.optional().nullable(),
+    newParentId: productCategoryIdBaseSchema.optional().nullable(),
   })
   .strict();
 
@@ -248,7 +201,7 @@ export const categoryQuerySchema = z.object({
   page: pageSchema,
   limit: limitSchema,
   search: z.string().optional(),
-  parentId: categoryIdSchema.optional(),
+  parentId: productCategoryIdBaseSchema.optional(),
   level: z
     .string()
     .regex(/^\d+$/)
@@ -264,25 +217,20 @@ export const categoryQuerySchema = z.object({
 });
 
 export const categoryTreeQuerySchema = z.object({
-  rootId: categoryIdSchema.optional(),
-  maxDepth: z
-    .number()
-    .int()
-    .positive()
-    .max(MAX_CATEGORY_DEPTH)
-    .default(MAX_CATEGORY_DEPTH),
+  rootId: productCategoryIdBaseSchema.optional(),
+  maxDepth: z.number().int().positive().max(MAX_CATEGORY_DEPTH).default(MAX_CATEGORY_DEPTH),
   activeOnly: z.boolean().default(false),
   includeProductCount: z.boolean().default(false),
   languageId: createIdSchema("Language ID non valido").optional(),
 });
 
 export const categoryPathQuerySchema = z.object({
-  categoryId: categoryIdSchema,
-  languageId: createIdSchema("Language ID non valido").optional(),
+  categoryId: productCategoryIdBaseSchema,
+  languageId: languageIdBaseSchema.optional(),
 });
 
 export const categorySiblingsQuerySchema = z.object({
-  categoryId: categoryIdSchema,
+  categoryId: productCategoryIdBaseSchema,
   includeInactive: z.boolean().default(false),
 });
 
@@ -291,12 +239,12 @@ export const categorySiblingsQuerySchema = z.object({
 // ============================================================================
 
 export const categoryIdParamSchema = z.object({
-  id: categoryIdSchema,
+  id: productCategoryIdBaseSchema,
 });
 
 export const categoryTranslationParamSchema = z.object({
-  categoryId: categoryIdSchema,
-  languageId: createIdSchema("Language ID non valido"),
+  categoryId: productCategoryIdBaseSchema,
+  languageId: languageIdBaseSchema,
 });
 
 // ============================================================================
@@ -304,7 +252,7 @@ export const categoryTranslationParamSchema = z.object({
 // ============================================================================
 
 export const categoryStatsSchema = z.object({
-  categoryId: categoryIdSchema.optional(),
+  categoryId: productCategoryIdBaseSchema.optional(),
   includeChildren: z.boolean().default(true),
   dateFrom: isoDateSchema(),
   dateTo: isoDateSchema(),

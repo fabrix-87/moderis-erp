@@ -98,15 +98,20 @@ export function FilterBar({
   const searchTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   /**
-   * Cancels pending debounced URL updates when the filter bar unmounts.
+   * Cancels all pending debounced search updates and clears the timer registry.
    */
-  useEffect(() => {
-    return (): void => {
-      Object.values(searchTimers.current).forEach((timer) => {
-        clearTimeout(timer);
-      });
-    };
+  const clearSearchTimers = useCallback((): void => {
+    Object.values(searchTimers.current).forEach((timer) => {
+      clearTimeout(timer);
+    });
+
+    searchTimers.current = {};
   }, []);
+
+  /** Cancels pending search updates when the filter bar unmounts. */
+  useEffect(() => {
+    return clearSearchTimers;
+  }, [clearSearchTimers]);
 
   /**
    * Updates a single key in local state and pushes to URL.
@@ -149,14 +154,17 @@ export function FilterBar({
     [updateURL],
   );
 
-  /** Resets all filters to their default values. */
-  const handleClearFilters = useCallback(() => {
+  /** Cancels pending searches and resets all filters to their default values. */
+  const handleClearFilters = useCallback((): void => {
+    clearSearchTimers();
+
     const reset = Object.fromEntries(allKeys.map((k) => [k, defaultValues[k] ?? ""]));
     setValues(reset);
+
     startTransition(() => {
       updateURL({}, { clearAll: true, replace: true });
     });
-  }, [allKeys, defaultValues, updateURL]);
+  }, [allKeys, defaultValues, updateURL, clearSearchTimers]);
 
   // ── Dirty check ───────────────────────────────────────────────────────────
   const hasActiveFilters = useMemo(

@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/table";
 import { formatDateIT } from "@/helpers/date-helper";
 import type {
-  CreateManufacturerFormValues,
   EntityPermissions,
   Manufacturer,
   PaginationInfo,
+  UpdateManufacturerFormValues,
 } from "@mini-erp/shared";
 import { MoreHorizontal, Pencil, Power, PowerOff, Tag, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -39,7 +39,7 @@ interface ManufacturerListPageProps {
   pagination: PaginationInfo;
   isLoading: boolean;
   permissions: EntityPermissions;
-  updateSubmit: (data: CreateManufacturerFormValues, manufacturerId: string) => Promise<void>;
+  updateSubmit: (data: UpdateManufacturerFormValues, manufacturerId: string) => Promise<boolean>;
 }
 
 export function ManufacturerListTable({
@@ -120,7 +120,7 @@ export function ManufacturerListTable({
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {m.active ? (
-                        <Badge variant="outline">{tc("status.active")}</Badge>
+                        <Badge variant="default">{tc("status.active")}</Badge>
                       ) : (
                         <Badge variant="destructive">{tc("status.inactive")}</Badge>
                       )}
@@ -203,12 +203,15 @@ export function ManufacturerListTable({
         />
       )}
 
-      <ManufacturerFormSheet
-        open={!!selectedManufacturer}
-        onOpenChange={(open) => !open && setSelectedManufacturer(null)}
-        manufacturer={selectedManufacturer ?? undefined}
-        updateSubmit={updateSubmit}
-      />
+      {selectedManufacturer && (
+        <ManufacturerFormSheet
+          mode={"edit"}
+          open={!!selectedManufacturer}
+          onOpenChange={(open) => !open && setSelectedManufacturer(null)}
+          manufacturer={selectedManufacturer}
+          updateSubmit={updateSubmit}
+        />
+      )}
 
       <DeleteDialog
         isOpen={!!deleteId}

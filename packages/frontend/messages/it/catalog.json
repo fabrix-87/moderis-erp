@@ -170,5 +170,11 @@
     "deleteError": "Errore durante l'eliminazione del brand",
     "toggleActiveSuccess": "Stato del brand aggiornato",
     "toggleActiveError": "Errore durante l'aggiornamento dello stato del brand"
+  },
+  "categories": {
+    "title": "Gestione Categorie Prodotti",
+    "description": "Gestione delle categorie di prodotti nel catalogo.",
+    "newCategory": "Nuova Categoria",
+    "editCategory": "Modifica Categoria: {name}"    
   }
 }

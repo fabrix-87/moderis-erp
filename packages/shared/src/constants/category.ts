@@ -76,6 +76,8 @@ export const RESERVED_CATEGORY_CODES = [
   "featured",
 ] as const;
 
+export type ReservedCategoryCodes = typeof RESERVED_CATEGORY_CODES[number];
+
 // ============================================================================
 // CATEGORY TREE OPTIONS
 // ============================================================================
