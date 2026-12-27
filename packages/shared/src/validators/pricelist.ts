@@ -1,12 +1,10 @@
 // packages/shared/src/validators/pricelist.ts
 import { z } from "zod";
 import { isoDateSchema } from "./primitives/date";
-import { positiveNumbersSchema } from "./primitives/id";
 import {
   createDecimalSchema,
   discountPercentOptionalSchema,
   nullableDecimalSchema,
-  quantitySchema,
 } from "./primitives/decimal";
 import { queryBooleanSchema } from "./query/params";
 import { limitSchema, pageSchema, sortOrderSchema } from "./query/pagination";
@@ -30,6 +28,7 @@ import {
   PRICE_LIST_STRATEGY,
   PRICE_LIST_TYPE,
 } from "../constants";
+import { createBusinessCodeSchema } from "./primitives";
 
 export const priceListTypeSchema = z.enum(PRICE_LIST_TYPE);
 export const priceListStrategySchema = z.enum(PRICE_LIST_STRATEGY);
@@ -66,7 +65,10 @@ const minQuantitySchema = createDecimalSchema(6, {
 
 // ---- PriceList ---------------------------------------------------------------
 const priceListBaseShape = {
-  code: z.string().min(1, "Codice listino obbligatorio").max(50, "Codice max 50 caratteri").trim(),
+  code: createBusinessCodeSchema({
+    maxLength: 50,
+    requiredMessage: "Codice listino obbligatorio",
+  }),
   name: z.string().min(1, "Nome obbligatorio").max(100).trim(),
   currencyCode: currencyCodeBaseSchema,
   type: priceListTypeSchema,

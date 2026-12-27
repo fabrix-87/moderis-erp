@@ -1,7 +1,6 @@
 import {
   buildCustomerWhereClause,
   getCustomerInclude,
-  generateUniqueCompanyCode,
   executeCompanyUpdate,
 } from "../helpers/company-helper";
 import { prisma } from "../config/prisma-config";
@@ -46,6 +45,7 @@ import { toJsonField, withTenantScope } from "@/helpers/prisma-helper";
 import { createInitialCompanyVersion } from "@/helpers/company-version-helper";
 import { upsertLegalAddress } from "@/helpers/address-helper";
 import { ConflictError } from "@/utils/app-error-utils";
+import { generateEntityCode } from "@/helpers/entity-sequence-helper";
 
 // ============================================================================
 // CUSTOMER CONTROLLERS
@@ -167,7 +167,7 @@ export const createCustomer = async (c: Context<AppBindings>) => {
   //    conditions in ambienti con richieste concorrenti.
   // -------------------------------------------------------------------------
   const customer = await prisma.$transaction(async (tx) => {
-    const code = await generateUniqueCompanyCode("customer", tenantId, tx);
+    const code = await generateEntityCode(tx, tenantId, "CUSTOMER");
 
     const created = await tx.customer.create({
       data: buildCustomerCreateData(

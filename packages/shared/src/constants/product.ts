@@ -56,6 +56,10 @@ export const MAX_PRODUCT_IMAGE_UPLOAD_FILES = 5;
 /** Maximum size in bytes of an individual product image file. */
 export const MAX_PRODUCT_IMAGE_UPLOAD_FILE_BYTES = 5 * 1024 * 1024;
 
+export const MAX_PRODUCT_REFERENCE_LENGTH = 64;
+
+export const MAX_PRODUCT_SKU_LENGTH = 64;
+
 /** Mapping between supported product image MIME types and normalized storage extensions. */
 export const PRODUCT_IMAGE_MIME_EXTENSIONS = {
   "image/jpeg": "jpg",

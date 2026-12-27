@@ -1,6 +1,5 @@
 // helpers/company-helper.ts
 import { PrismaClientOrTx } from "@/types/prisma-types";
-import { prisma as prismaGlobal } from "../config/prisma-config";
 import {
   AddressType,
   CompanyStatus,
@@ -14,7 +13,6 @@ import {
 } from "../generated/prisma/client";
 import {
   AddressFilters,
-  COMPANY_CODE_PREFIX_MAP,
   CompanyFilters,
   CompanySortField,
   CustomerFilters,
@@ -451,53 +449,6 @@ export const setPrimaryAddressAtomic = async (tx: PrismaClientOrTx, addressId: s
   return isAlreadyInTransaction
     ? run(tx as Prisma.TransactionClient)
     : (tx as PrismaClient).$transaction(run);
-};
-
-// ============================================================================
-// CODE GENERATION
-// ============================================================================
-
-// ============================================================================
-// CODE GENERATION
-// ============================================================================
-
-/**
- * Generates a unique sequential company code based on entity type.
- * Uses a raw SQL MAX to avoid lexicographic ordering bugs on string codes.
- * Safe to call inside a Prisma transaction.
- *
- * Format: PREFIX-NNNN (e.g. CLI-0001, SUP-0042).
- * Padding expands automatically beyond 9999 (e.g. CLI-10000).
- *
- * @param type     - Entity type key (customer, supplier, lead, prospect, partner)
- * @param tenantId - Tenant ID from the authenticated request context
- * @param tx       - Optional Prisma transaction client (defaults to global client)
- * @throws         - If the type key is not in COMPANY_CODE_PREFIX_MAP
- */
-export const generateUniqueCompanyCode = async (
-  type: string,
-  tenantId: string,
-  tx: PrismaClientOrTx = prismaGlobal,
-): Promise<string> => {
-  const prefix =
-    COMPANY_CODE_PREFIX_MAP[type.toLowerCase() as keyof typeof COMPANY_CODE_PREFIX_MAP];
-
-  if (!prefix) {
-    throw new Error(
-      `Tipo di azienda non valido: "${type}". Valori accettati: ${Object.keys(COMPANY_CODE_PREFIX_MAP).join(", ")}`,
-    );
-  }
-
-  const result = await (tx as PrismaClient).$queryRaw<[{ max_num: number | null }]>`
-  SELECT MAX(CAST(SPLIT_PART(code, '-', 2) AS INTEGER)) AS max_num
-    FROM "companies"
-    WHERE code LIKE ${`${prefix}-%`}
-      AND tenant_id = ${tenantId}
-      AND code ~ ${`^${prefix}-[0-9]+$`}
-  `;
-
-  const nextNumber = (result[0]?.max_num ?? 0) + 1;
-  return `${prefix}-${String(nextNumber).padStart(4, "0")}`;
 };
 
 /**

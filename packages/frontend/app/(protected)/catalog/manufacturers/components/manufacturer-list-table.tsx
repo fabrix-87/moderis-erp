@@ -85,6 +85,7 @@ export function ManufacturerListTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-10" />
+              <TableHead>{t("tableFields.code")}</TableHead>
               <TableHead>{t("tableFields.name")}</TableHead>
               <TableHead>{t("tableFields.active")}</TableHead>
               <TableHead>{t("tableFields.createdAt")}</TableHead>
@@ -114,6 +115,11 @@ export function ManufacturerListTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
+                      <span className="font-medium text-foreground">{m.code}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
                       <span className="font-medium text-foreground">{m.name}</span>
                     </div>
                   </TableCell>
@@ -129,9 +135,9 @@ export function ManufacturerListTable({
                   <TableCell>{formatDateIT(m.createdAt)}</TableCell>
                   <TableCell>{formatDateIT(m.updatedAt)}</TableCell>
                   <TableCell>
-                    {m.customFields?.map((field) => (
+                    {m.customFields?.map((field, index) => (
                       <Badge
-                        key={field.field}
+                        key={index}
                         variant="outline"
                         className="mr-1"
                       >{`${field.field}: ${field.value}`}</Badge>
@@ -139,51 +145,55 @@ export function ManufacturerListTable({
                   </TableCell>
                   {/* Row actions */}
                   <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          aria-label={tc("actions.label")}
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {permissions.canUpdate && (
-                          <>
-                            <DropdownMenuItem onClick={() => handleToggleActive(m.id)}>
-                              {m.active ? (
-                                <>
-                                  <PowerOff className="mr-2 h-4 w-4" aria-hidden="true" />
-                                  {tc("actions.disable")}
-                                </>
-                              ) : (
-                                <>
-                                  <Power className="mr-2 h-4 w-4" aria-hidden="true" />
-                                  {tc("actions.enable")}
-                                </>
-                              )}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setSelectedManufacturer(m)}>
-                              <Pencil className="mr-2 h-4 w-4" /> {tc("actions.edit")}
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                        {permissions.canDelete && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={() => setDeleteId(m.id)}
+                    {(permissions.canUpdate || permissions.canDelete) && (
+                      <>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0"
+                              aria-label={tc("actions.label")}
                             >
-                              <Trash2 className="mr-2 h-4 w-4" /> {tc("actions.delete")}
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {permissions.canUpdate && (
+                              <>
+                                <DropdownMenuItem onClick={() => handleToggleActive(m.id)}>
+                                  {m.active ? (
+                                    <>
+                                      <PowerOff className="mr-2 h-4 w-4" aria-hidden="true" />
+                                      {tc("actions.disable")}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Power className="mr-2 h-4 w-4" aria-hidden="true" />
+                                      {tc("actions.enable")}
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setSelectedManufacturer(m)}>
+                                  <Pencil className="mr-2 h-4 w-4" /> {tc("actions.edit")}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            {permissions.canDelete && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => setDeleteId(m.id)}
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" /> {tc("actions.delete")}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))

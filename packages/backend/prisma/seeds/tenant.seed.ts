@@ -1,6 +1,7 @@
 // prisma/seeds/tenant.seed.ts
 import { prisma } from "@/config/prisma-config";
 import { BankAccountCreateInput } from "@/generated/prisma/models";
+import { getDefaultEntitySequences } from "@/helpers/entity-sequence-helper";
 import { connectByCode } from "@/helpers/prisma-helper";
 
 async function seedTenants() {
@@ -47,7 +48,7 @@ async function seedTenants() {
         currencyCode: "EUR",
         isDefault: true,
         active: true,
-      }
+      },
     },
 
     // ── Tenant 2 ─────────────────────────────────────────────────────────
@@ -156,11 +157,14 @@ async function seedTenants() {
         },
       });
 
-      // 2. Create Tenant pointing to the just-created Company.
+      // 2. Create the tenant and initialize its default entity sequences.
       const tenant = await tx.tenant.create({
         data: {
           ...data.tenant,
           companyId: company.id,
+          entitySequences: {
+            create: getDefaultEntitySequences(),
+          },
         },
       });
 

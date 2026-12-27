@@ -8,8 +8,6 @@ import type { Product } from "./product";
 import {
   createCategorySchema,
   updateCategorySchema,
-  createCategoryTranslationSchema,
-  updateCategoryTranslationSchema,
   moveCategorySchema,
   reorderCategoriesSchema,
   duplicateCategorySchema,
@@ -82,9 +80,6 @@ export type ProductCategoryListItem = {
 
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
-
-export type CreateCategoryTranslationInput = z.infer<typeof createCategoryTranslationSchema>;
-export type UpdateCategoryTranslationInput = z.infer<typeof updateCategoryTranslationSchema>;
 
 export type MoveCategoryInput = z.infer<typeof moveCategorySchema>;
 export type ReorderCategoriesInput = z.infer<typeof reorderCategoriesSchema>;

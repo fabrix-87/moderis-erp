@@ -1,0 +1,33 @@
+/// Business entity types supporting automatic sequential code generation.
+enum EntitySequenceType {
+  CUSTOMER
+  SUPPLIER
+  LEAD
+  MANUFACTURER
+}
+
+/// Tenant-specific configuration and sequential numbering
+/// for automatically generated business entity codes.
+model EntitySequence {
+    tenantId String @map("tenant_id")
+    tenant   Tenant @relation("TenantEntitySequence", fields: [tenantId], references: [id], onDelete: Cascade)
+
+    entityType EntitySequenceType @map("entity_type")
+
+    /// Configurable prefix applied to newly generated codes.
+    prefix String @db.VarChar(8)
+
+    /// Minimum number of digits, including leading zeros.
+    padding Int @default(4)
+
+    /// Last sequential number successfully assigned.
+    /// Preserved when the prefix changes.
+    lastValue Int @default(0) @map("last_value")
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@id([tenantId, entityType])
+    @@unique([tenantId, prefix])
+    @@map("entity_sequences")
+}

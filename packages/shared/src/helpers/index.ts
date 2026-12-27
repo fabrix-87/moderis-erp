@@ -7,3 +7,4 @@ export * from "./carrier";
 export * from "./price-list";
 export * from "./money";
 export * from "../utils/date";
+export * from "./entity-sequence";

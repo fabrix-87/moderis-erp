@@ -4,7 +4,6 @@ import { emptyStringToNull } from "./primitives/string";
 import { limitSchema, pageSchema, sortOrderSchema } from "./query/pagination";
 import { queryBooleanOrAllSchema } from "./query/params";
 import {
-  CARRIER_CODE_PATTERN,
   CARRIER_SORT_OPTIONS,
   CARRIER_TRACKING_PLACEHOLDER,
   MAX_CARRIER_CODE_LENGTH,
@@ -12,6 +11,7 @@ import {
   MAX_CARRIER_TRACKING_URL_LENGTH,
   MAX_PRODUCT_CARRIERS,
 } from "../constants/carrier";
+import { createBusinessCodeSchema } from "./primitives";
 
 // ============================================================================
 // SORT
@@ -24,13 +24,10 @@ export const carrierSortFieldSchema = z.enum(CARRIER_SORT_OPTIONS);
 // ============================================================================
 
 /** Business code, unique per tenant among non-deleted carriers (uniqueness checked server-side). */
-const carrierCodeSchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .min(1, "Codice corriere obbligatorio")
-  .max(MAX_CARRIER_CODE_LENGTH, `Codice max ${MAX_CARRIER_CODE_LENGTH} caratteri`)
-  .regex(CARRIER_CODE_PATTERN, "Codice può contenere solo lettere, numeri, underscore e trattini");
+const carrierCodeSchema = createBusinessCodeSchema({
+  maxLength: MAX_CARRIER_CODE_LENGTH,
+  requiredMessage: "Codice vettore obbligatorio",
+});
 
 /** http(s) URL containing the {trackingNumber} placeholder. Empty string → null. */
 const trackingUrlTemplateSchema = emptyStringToNull(

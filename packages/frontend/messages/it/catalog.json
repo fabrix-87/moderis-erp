@@ -119,6 +119,7 @@
     "itemLabel": "Brands",
     "createNewButton": "Crea Nuovo Brand",
     "tableFields": {
+      "code": "Codice",
       "name": "Nome",
       "active": "Attivo",
       "createdAt": "Data Creazione",

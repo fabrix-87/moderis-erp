@@ -31,7 +31,6 @@ import {
   parseOptionalDate,
   parseOptionalDecimal,
   withTenantScope,
-  withTenantId,
 } from "@/helpers/prisma-helper";
 import { Context } from "hono";
 import { AppBindings } from "@/lib/hono-app";
@@ -41,9 +40,9 @@ import {
   getValidatedParams,
   getValidatedQuery,
 } from "@/helpers/validated-context";
-import { generateLeadCode } from "@/helpers/lead-helper";
-import { generateUniqueCompanyCode, getCustomerInclude } from "@/helpers/company-helper";
+import { getCustomerInclude } from "@/helpers/company-helper";
 import { buildCompanyCreateData, buildCustomerCreateData } from "@/services/company/company";
+import { generateEntityCode } from "@/helpers/entity-sequence-helper";
 
 // ============================================================================
 // LEAD CONTROLLERS
@@ -277,7 +276,7 @@ export const createLead = async (c: Context<AppBindings>) => {
 
   const lead = await prisma.$transaction(async (tx) => {
     // Auto-generate code
-    const code = await generateLeadCode(tx);
+    const code = await generateEntityCode(tx, tenantId, "LEAD");
 
     return tx.lead.create({
       data: {
@@ -464,7 +463,7 @@ export const convertLead = async (c: Context<AppBindings>) => {
   // Auto-generate company code
 
   const result = await prisma.$transaction(async (tx) => {
-    const companyCode = await generateUniqueCompanyCode("customer", tenantId, tx);
+    const companyCode = await generateEntityCode(tx, tenantId, "CUSTOMER");
 
     // STEP 1: Create Company (base entity that holds fiscal + contact data)
     const companyData = {

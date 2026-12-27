@@ -98,7 +98,7 @@ export function ManufacturerFormSheet({
     } else if (createSubmit) {
       setSubmitSuccess(await createSubmit(data as CreateManufacturerFormValues));
     }
-    onOpenChange(!submitSuccess);
+    onOpenChange(submitSuccess);
   };
 
   function handleOpenChange(nextOpen: boolean) {

@@ -3,37 +3,32 @@ import { createIdSchema } from "./primitives/id";
 import { sortOrderSchema, pageSchema, limitSchema } from "./query/pagination";
 import { queryBooleanSchema } from "./query/params";
 import {
-  MAX_CATEGORY_CODE_LENGTH,
   MAX_CATEGORY_NAME_LENGTH,
   MAX_CATEGORY_SLUG_LENGTH,
   MAX_CATEGORY_DESCRIPTION_LENGTH,
   MAX_META_TITLE_LENGTH,
   MAX_META_DESCRIPTION_LENGTH,
   SLUG_PATTERN,
-  CATEGORY_CODE_PATTERN,
-  RESERVED_CATEGORY_CODES,
   MAX_CATEGORY_DEPTH,
-  type ReservedCategoryCodes,
+  MAX_CATEGORY_CODE_LENGTH,
+  CATEGORY_CODE_PATTERN,
 } from "../constants/category";
-import { isoDateSchema } from "./primitives";
+import { createBusinessCodeSchema, isoDateSchema } from "./primitives";
 import { languageIdBaseSchema, productCategoryIdBaseSchema } from "./base";
+import { DEFAULT_LANGUAGE_ID } from "../constants";
 
 // ============================================================================
 // VALIDATION HELPERS
 // ============================================================================
 
 /**
- * Validate category code (alphanumeric, underscore, hyphen)
+ * Validates and normalizes a manually assigned category code.
+ * Allows alphanumeric segments separated by hyphens or underscores.
  */
-const categoryCodeSchema = z
-  .string()
-  .min(1, "Codice categoria obbligatorio")
-  .max(MAX_CATEGORY_CODE_LENGTH, `Codice max ${MAX_CATEGORY_CODE_LENGTH} caratteri`)
-  .regex(CATEGORY_CODE_PATTERN, "Codice può contenere solo lettere, numeri, underscore e trattini")
-  .refine((code) => !RESERVED_CATEGORY_CODES.includes(code as ReservedCategoryCodes), {
-    message: "Codice categoria è riservato",
-  })
-  .trim();
+const categoryCodeSchema = createBusinessCodeSchema({
+  maxLength: MAX_CATEGORY_CODE_LENGTH,
+  requiredMessage: "Codice categoria obbligatorio",
+});
 
 /**
  * Validate slug (URL-friendly)
@@ -46,64 +41,56 @@ const slugSchema = z
   .nullable();
 
 // ============================================================================
-// CATEGORY SCHEMAS
-// ============================================================================
-
-export const createCategorySchema = z
-  .object({
-    parentId: productCategoryIdBaseSchema.optional().nullable(),
-    active: z.boolean().default(true),
-  })
-  .strict();
-
-export const updateCategorySchema = createCategorySchema.partial().strict();
-
-// ============================================================================
 // CATEGORY TRANSLATION SCHEMAS
 // ============================================================================
 
-export const createCategoryTranslationSchema = z
+const categoryTranslationBaseSchema = z
   .object({
-    categoryId: productCategoryIdBaseSchema,
     languageId: languageIdBaseSchema,
-    name: z
-      .string()
-      .min(1, "Nome obbligatorio")
-      .max(MAX_CATEGORY_NAME_LENGTH, `Nome max ${MAX_CATEGORY_NAME_LENGTH} caratteri`)
-      .trim(),
-
+    name: z.string().trim().min(1, "Nome obbligatorio").max(MAX_CATEGORY_NAME_LENGTH),
     slug: slugSchema,
-
-    description: z
-      .string()
-      .max(
-        MAX_CATEGORY_DESCRIPTION_LENGTH,
-        `Descrizione max ${MAX_CATEGORY_DESCRIPTION_LENGTH} caratteri`,
-      )
-      .optional()
-      .nullable(),
-
-    metaTitle: z
-      .string()
-      .max(MAX_META_TITLE_LENGTH, `Meta title max ${MAX_META_TITLE_LENGTH} caratteri`)
-      .optional()
-      .nullable(),
-
-    metaDescription: z
-      .string()
-      .max(
-        MAX_META_DESCRIPTION_LENGTH,
-        `Meta description max ${MAX_META_DESCRIPTION_LENGTH} caratteri`,
-      )
-      .optional()
-      .nullable(),
+    description: z.string().max(MAX_CATEGORY_DESCRIPTION_LENGTH).optional().nullable(),
+    metaTitle: z.string().max(MAX_META_TITLE_LENGTH).optional().nullable(),
+    metaDescription: z.string().max(MAX_META_DESCRIPTION_LENGTH).optional().nullable(),
   })
   .strict();
 
-export const updateCategoryTranslationSchema = createCategoryTranslationSchema
-  .omit({ categoryId: true, languageId: true })
-  .partial()
-  .strict();
+const categoryTranslationsSchema = z
+  .array(categoryTranslationBaseSchema)
+  .min(1, "È richiesta almeno una traduzione")
+  .refine(
+    (translations) => new Set(translations.map((t) => t.languageId)).size === translations.length,
+    {
+      message: "Ogni lingua può essere presente una sola volta",
+    },
+  );
+
+// ============================================================================
+// CATEGORY SCHEMAS
+// ============================================================================
+
+const categoryBaseSchema = z.object({
+  parentId: productCategoryIdBaseSchema.optional().nullable(),
+  active: z.boolean(),
+  code: categoryCodeSchema,
+  translations: categoryTranslationsSchema,
+});
+
+export const createCategorySchema = categoryBaseSchema
+  .extend({
+    active: z.boolean().default(true),
+  })
+  .strict()
+  .refine(
+    (data) =>
+      data.translations.some((translation) => translation.languageId === DEFAULT_LANGUAGE_ID),
+    {
+      message: "La traduzione nella lingua predefinita è obbligatoria",
+      path: ["translations"],
+    },
+  );
+
+export const updateCategorySchema = categoryBaseSchema.partial().strict();
 
 // ============================================================================
 // CATEGORY OPERATIONS

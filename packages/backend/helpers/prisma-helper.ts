@@ -1,6 +1,6 @@
 import { Prisma } from "../generated/prisma/client";
 import { Decimal } from "@prisma/client/runtime/client";
-import type { JsonValue } from "@mini-erp/shared"
+import { DEFAULT_LANGUAGE_ID, type JsonValue } from "@mini-erp/shared"
 
 /**
  * Applies a transformation only if the value is defined.
@@ -349,3 +349,22 @@ export const dateRange = (from?: string, to?: string): Prisma.DateTimeFilter | u
     ...(to && { lte: new Date(to) }),
   };
 };
+
+/**
+ * Builds a language filter for localized records.
+ * Includes the default language to support translation fallback.
+ *
+ * @param languageId - Optional preferred language ID.
+ * @returns A language filter or undefined to retrieve all translations.
+ */
+export function getTranslationWhere(
+  languageId?: number,
+): { languageId: { in: number[] } } | undefined {
+  if (languageId === undefined) return undefined;
+
+  return {
+    languageId: {
+      in: [languageId, DEFAULT_LANGUAGE_ID],
+    },
+  };
+}

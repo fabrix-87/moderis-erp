@@ -24,6 +24,7 @@ import membershipRolesRoutes from "./user-membership-roles-routes";
 import userRoutes from "./user-routes";
 import activityRoutes from "./activity-routes";
 import warehouseRoutes from "./warehouse";
+import categoryRoutes from "./category-routes";
 
 export const publicRoutes = createHonoApp();
 export const protectedRoutes = createHonoApp();
@@ -61,6 +62,7 @@ protectedRoutes.route("/pricelists", pricelistRoutes);
 protectedRoutes.route("/tax", taxRoutes);
 protectedRoutes.route("/opportunities", opportunityRoutes);
 protectedRoutes.route("/products", productRoutes);
+protectedRoutes.route("/categories", categoryRoutes);
 protectedRoutes.route("/documents", documentRoutes);
 protectedRoutes.route("/suppliers", supplierRoutes);
 protectedRoutes.route("/company-contacts", companyContactRoutes);

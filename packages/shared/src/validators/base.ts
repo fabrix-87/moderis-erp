@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createCuidSchema, createIdSchema } from "./primitives/id";
+import { ENTITY_SEQUENCE_TYPES } from "../constants/entity-sequence";
 
 /**
  * Entity ID Base Schemas

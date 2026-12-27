@@ -187,6 +187,12 @@ bun run type-check
 - Le nuove mutation frontend usano Server Actions, invalidando o rivalidando le cache interessate.
 - Il codice generato Prisma non deve essere modificato manualmente.
 
+## Numerazione e codici gestionali
+
+La numerazione automatica delle anagrafiche è centralizzata per tenant ed entità tramite `EntitySequence`. I tipi supportati sono `CUSTOMER`, `SUPPLIER`, `LEAD` e `MANUFACTURER`, con progressivi indipendenti e prefissi configurabili. I documenti mantengono una numerazione separata.
+
+I codici manuali di categorie, vettori, magazzini e listini sono distinti dai codici generati delle anagrafiche e dai codici originali eventualmente forniti dai fornitori. I contratti condivisi normalizzano i codici in maiuscolo e rimuovono gli spazi esterni prima della validazione.
+
 ## Documentazione dei package
 
 - [`@mini-erp/backend`](packages/backend/README.md) — API, persistenza, tenant isolation e workflow documentali

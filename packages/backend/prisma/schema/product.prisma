@@ -204,6 +204,10 @@ model ProductCategory {
 /// Each tenant manages its own manufacturer list independently.
 model Manufacturer {
   id     String  @id @default(cuid())
+
+  /// Automatically generated tenant-scoped business identifier.
+  code String @db.VarChar(20)
+  
   name   String
   active Boolean @default(true)
 
@@ -219,6 +223,7 @@ model Manufacturer {
   products Product[]
 
   @@unique([tenantId, id])
+  @@unique([tenantId, code])
   @@unique([tenantId, name])
   @@map("manufacturers")
 }

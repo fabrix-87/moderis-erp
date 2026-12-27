@@ -7,6 +7,9 @@
 model Category {
   id String @id @default(cuid())
 
+  /// Tenant-scoped business identifier, independent of language and hierarchy.
+  code String @db.VarChar(50)
+
   tenantId String @map("tenant_id")
   tenant   Tenant @relation("TenantCategories", fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
@@ -31,6 +34,7 @@ model Category {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@unique([tenantId, id])
+  @@unique([tenantId, code])
   @@index([tenantId, parentId, active, position])
   @@map("categories")
 }

@@ -125,6 +125,7 @@ model Tenant {
   stockSerials                  StockSerial[]                  @relation("TenantStockSerials")
   withholdingTaxSettlementLines WithholdingTaxSettlementLine[] @relation("TenantWithholdingTaxSettlementLines")
   paymentTermDetails            PaymentTermDetail[]            @relation("TenantPaymentTermDetails")
+  entitySequences               EntitySequence[]               @relation("TenantEntitySequence")
   /// Idempotency keys used for document creation.
   documentIdempotencyKeys       DocumentIdempotencyKey[]       @relation("TenantDocumentIdempotencyKeys")
 

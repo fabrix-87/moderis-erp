@@ -1,7 +1,6 @@
 import {
   buildSupplierWhereClause,
   executeCompanyUpdate,
-  generateUniqueCompanyCode,
   getSupplierInclude,
 } from "../helpers/company-helper";
 
@@ -47,14 +46,13 @@ import {
 } from "@/helpers/validated-context";
 import {
   withTenantScope,
-  withSoftDelete,
-  withTenantId,
   toJsonField,
 } from "@/helpers/prisma-helper";
 import { createInitialCompanyVersion } from "@/helpers/company-version-helper";
 import { upsertLegalAddress } from "@/helpers/address-helper";
 import { ConflictError, NotFoundError } from "@/utils/app-error-utils";
 import { Prisma } from "@/generated/prisma/client";
+import { generateEntityCode } from "@/helpers/entity-sequence-helper";
 
 // ============================================================================
 // SUPPLIER CONTROLLERS
@@ -133,7 +131,7 @@ export const createSupplier = async (c: Context<AppBindings>) => {
   }
 
   const supplier = await prisma.$transaction(async (tx) => {
-    const code = await generateUniqueCompanyCode("supplier", tenantId, tx);
+    const code = await generateEntityCode(tx, tenantId, "SUPPLIER");
 
     const created = await tx.supplier.create({
       data: buildSupplierCreateData(

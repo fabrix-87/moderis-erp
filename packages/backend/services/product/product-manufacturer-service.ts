@@ -1,5 +1,6 @@
 import { prisma } from "@/config/prisma-config";
 import { Prisma } from "@/generated/prisma/client";
+import { generateEntityCode } from "@/helpers/entity-sequence-helper";
 import { toJsonField } from "@/helpers/prisma-helper";
 import { ConflictError, NotFoundError } from "@/utils/app-error-utils";
 import { runSerializableTransaction } from "@/utils/serializable-transaction-utils";
@@ -41,6 +42,7 @@ export async function getManufacturers(
     where,
     select: {
       id: true,
+      code: true,
       name: true,
       active: true,
       customFields: true,
@@ -74,6 +76,7 @@ export async function getManufacturer(
     where: { id: manufacturerId, tenantId },
     select: {
       id: true,
+      code: true,
       name: true,
       active: true,
       customFields: true,
@@ -102,20 +105,27 @@ export async function createManufacturer(
   tenantId: string,
 ): Promise<Manufacturer> {
   const { customFields, ...manufacturerData } = data;
-  const manufacturer = await prisma.manufacturer.create({
-    data: {
-      ...manufacturerData,
-      customFields: toJsonField(customFields) ?? Prisma.DbNull,
-      tenantId,
-    },
-    select: {
-      id: true,
-      name: true,
-      active: true,
-      customFields: true,
-      createdAt: true,
-    },
+  const manufacturer = await prisma.$transaction(async (tx) => {
+    const code = await generateEntityCode(tx, tenantId, "MANUFACTURER");
+
+    return tx.manufacturer.create({
+      data: {
+        ...manufacturerData,
+        code,
+        customFields: toJsonField(customFields) ?? Prisma.DbNull,
+        tenantId,
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        active: true,
+        customFields: true,
+        createdAt: true,
+      },
+    });
   });
+
   return {
     ...manufacturer,
     customFields:
@@ -147,6 +157,7 @@ export async function updateManufacturer(
     },
     select: {
       id: true,
+      code: true,
       name: true,
       active: true,
       customFields: true,
@@ -191,6 +202,7 @@ export async function toggleManufacturerActive(
       },
       select: {
         id: true,
+        code: true,
         name: true,
         active: true,
         customFields: true,

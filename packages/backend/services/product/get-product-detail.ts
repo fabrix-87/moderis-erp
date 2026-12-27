@@ -24,7 +24,7 @@ export async function getProductDetail(
     manufacturerId: true,
     createdAt: true,
     updatedAt: true,
-    manufacturer: { select: { id: true, name: true } },
+    manufacturer: { select: { id: true, code: true, name: true } },
     translations: {
       where: { tenantId },
       orderBy: { languageId: "asc" },

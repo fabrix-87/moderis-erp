@@ -43,9 +43,9 @@ export const MAX_META_DESCRIPTION_LENGTH = 500;
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Category code pattern (alphanumeric with underscore and hyphen)
+ * Allowed characters for normalized category codes.
  */
-export const CATEGORY_CODE_PATTERN = /^[a-zA-Z0-9_-]+$/;
+export const CATEGORY_CODE_PATTERN = /^[A-Z0-9]+(?:[_-][A-Z0-9]+)*$/;
 
 // ============================================================================
 // SORTING OPTIONS
@@ -59,24 +59,6 @@ export const CATEGORY_SORT_OPTIONS = [
   "createdAt",
   "updatedAt",
 ] as const;
-
-// ============================================================================
-// COMMON CATEGORY CODES
-// ============================================================================
-
-/**
- * Reserved category codes
- */
-export const RESERVED_CATEGORY_CODES = [
-  "root",
-  "home",
-  "all",
-  "new",
-  "sale",
-  "featured",
-] as const;
-
-export type ReservedCategoryCodes = typeof RESERVED_CATEGORY_CODES[number];
 
 // ============================================================================
 // CATEGORY TREE OPTIONS

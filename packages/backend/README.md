@@ -77,6 +77,69 @@ Before writing persistence code:
 Prisma schema files are split under `prisma/schema/`. Migrations are stored in
 `prisma/migrations/`. Generated Prisma output must not be edited manually.
 
+## Business codes
+
+Each tenant has one `EntitySequence` row per automatically numbered entity
+type. The pair `(tenantId, entityType)` identifies the counter. Prefixes must
+be unique within a tenant and contain 1–8 uppercase ASCII letters or digits.
+
+| Operation | Counter | First code with default settings |
+| --- | --- | --- |
+| Create a customer or convert a lead to a customer | `CUSTOMER` | `CLI-0001` |
+| Create a supplier | `SUPPLIER` | `SUP-0001` |
+| Create a lead | `LEAD` | `LEAD-0001` |
+| Create a manufacturer | `MANUFACTURER` | `MFR-0001` |
+
+Lead conversion consumes one customer number and leaves the lead counter
+unchanged. Categories use a manually assigned `code` (up to 50 characters),
+unique within the tenant and independent of translations and parent category.
+Carriers, warehouses and price lists also use manual codes. Document numbering
+has its own workflow.
+
+### Allocate a code
+
+Call `generateEntityCode(tx, tenantId, entityType)` from
+[`helpers/entity-sequence-helper.ts`](helpers/entity-sequence-helper.ts) inside
+the transaction that creates the record. Use the same `tx` for both operations
+so a failed insert rolls back the increment. For example, a rejected duplicate
+manufacturer name should leave the manufacturer's counter unchanged.
+
+The helper atomically increments `lastValue` and passes the returned prefix,
+value and padding to `formatEntityCode()` in `@mini-erp/shared`. Padding sets
+the minimum digit count (default 4, allowed range 1–10). After `CLI-9999`
+the next code is `CLI-10000`. Changing a prefix must preserve the counter.
+Check for collisions with historical company codes before reusing a prefix.
+
+### Initialize and verify counters
+
+When creating a tenant, include the following nested write in
+`tx.tenant.create({ data: ... })`, as in [the tenant seed](prisma/seeds/tenant.seed.ts).
+
+```ts
+entitySequences: { create: getDefaultEntitySequences() },
+```
+
+The seed skips existing tenants. The business code migration initializes
+their counters from stored numeric suffixes and assigns codes to existing
+manufacturers. A later migration drops the global `lead_code_seq`. Before
+switching writers, stop legacy generators and verify that each counter covers
+the highest stored suffix for its tenant and prefix.
+
+This query lists missing counters. A complete installation returns no rows.
+
+```sql
+SELECT t.id AS tenant_id, e.entity_type
+FROM tenants AS t
+CROSS JOIN unnest(enum_range(NULL::"EntitySequenceType")) AS e(entity_type)
+LEFT JOIN entity_sequences AS s
+  ON s.tenant_id = t.id AND s.entity_type = e.entity_type
+WHERE s.tenant_id IS NULL;
+```
+
+When adding an entity type, update the [Prisma enum](prisma/schema/entity-sequence.prisma)
+and the shared defaults, then backfill existing tenants before enabling the
+new writer. The generator updates an existing row and fails if it is missing.
+
 ## Shared contracts
 
 Request schemas, shared types, constants, and reusable calculation helpers

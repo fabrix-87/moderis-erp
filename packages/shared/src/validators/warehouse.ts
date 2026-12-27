@@ -4,7 +4,12 @@ import { createDecimalSchema } from "./primitives/decimal";
 import { isoDateSchema } from "./primitives/date";
 
 import { sortOrderSchema, pageSchema, limitSchema } from "./query/pagination";
-import { queryBooleanOrAllSchema, queryBooleanSchema, queryEnumOrAllSchema, queryNumberSchema } from "./query/params";
+import {
+  queryBooleanOrAllSchema,
+  queryBooleanSchema,
+  queryEnumOrAllSchema,
+  queryNumberSchema,
+} from "./query/params";
 import {
   WAREHOUSE_TYPES,
   MOVEMENT_TYPES,
@@ -24,7 +29,13 @@ import {
   VIRTUAL_STOCK_MOVEMENT_SORT_OPTIONS,
   STOCK_RESERVATION_SORT_OPTIONS,
 } from "../constants/warehouse";
-import { currencyCodeBaseSchema, productVariantIdBaseSchema, supplierIdBaseSchema, warehouseIdBaseSchema } from "./base";
+import {
+  currencyCodeBaseSchema,
+  productVariantIdBaseSchema,
+  supplierIdBaseSchema,
+  warehouseIdBaseSchema,
+} from "./base";
+import { createBusinessCodeSchema } from "./primitives";
 
 // ============================================================================
 // ENUMS
@@ -94,12 +105,15 @@ const supplierPriceSchema = createDecimalSchema(6, {
 
 export const createWarehouseSchema = z
   .object({
-    code: z.string().min(1, "Code required").max(20, "Code max 20 characters").trim(),
+    code: createBusinessCodeSchema({
+      maxLength: 20,
+      requiredMessage: "Warehouse code required",
+    }),
     name: z.string().min(1, "Name required").max(255, "Name max 255 characters").trim(),
     location: z.string().max(500).optional().nullable(),
     type: warehouseTypeSchema.default(WAREHOUSE_TYPES.PHYSICAL),
     supplierId: supplierIdBaseSchema.nullish(),
-    isDefault: z.boolean().default(false)
+    isDefault: z.boolean().default(false),
   })
   .strict();
 
@@ -399,9 +413,7 @@ export const stockMovementQuerySchema = z.object({
   dateFrom: isoDateSchema(),
   dateTo: isoDateSchema(),
   hasCost: queryBooleanOrAllSchema(),
-  sortBy: z
-    .enum(STOCK_MOVEMENT_SORT_OPTIONS)
-    .default("movementDate"),
+  sortBy: z.enum(STOCK_MOVEMENT_SORT_OPTIONS).default("movementDate"),
   sortOrder: sortOrderSchema,
 });
 
@@ -418,9 +430,7 @@ export const virtualStockQuerySchema = z.object({
     .pipe(z.number().int().nonnegative().optional())
     .optional(),
   hasPrice: queryBooleanSchema,
-  sortBy: z
-    .enum(VIRTUAL_STOCK_MOVEMENT_SORT_OPTIONS)
-    .default("updatedAt"),
+  sortBy: z.enum(VIRTUAL_STOCK_MOVEMENT_SORT_OPTIONS).default("updatedAt"),
   sortOrder: sortOrderSchema,
 });
 
@@ -433,9 +443,7 @@ export const stockBatchQuerySchema = z.object({
   expiryFrom: isoDateSchema(),
   expiryTo: isoDateSchema(),
   expiringSoon: z.boolean().optional(), // Expiring in next 30 days
-  sortBy: z
-    .enum(STOCK_BATCH_SORT_OPTIONS)
-    .default("expiryDate"),
+  sortBy: z.enum(STOCK_BATCH_SORT_OPTIONS).default("expiryDate"),
   sortOrder: sortOrderSchema,
 });
 

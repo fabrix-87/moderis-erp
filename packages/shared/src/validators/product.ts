@@ -29,8 +29,11 @@ import {
   MAX_LINE_QUANTITY,
   MAX_PRODUCT_IMAGE_UPLOAD_FILE_BYTES,
   MAX_PRODUCT_IMAGE_UPLOAD_FILES,
+  MAX_PRODUCT_REFERENCE_LENGTH,
+  MAX_PRODUCT_SKU_LENGTH,
   MAX_PRODUCT_VARIANT_AXES,
   MIN_POSITIVE_QUANTITY,
+  PRODUCT_CODE_PATTERN,
   PRODUCT_CONDITION,
   PRODUCT_OUT_OF_STOCK_TYPE,
   PRODUCT_PACK_STOCK_TYPE,
@@ -41,6 +44,7 @@ import {
   PRODUCT_VISIBILITY,
 } from "../constants";
 import { queryBooleanOrAllSchema } from "./query";
+import { createBusinessCodeSchema } from "./primitives";
 
 const allowedProductImageMimeTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 
@@ -73,11 +77,12 @@ const minimalQuantityOptions = {
 } as const;
 
 const variantBaseShape = {
-  sku: z
-    .string()
-    .trim()
-    .min(1, "Lo SKU è obbligatorio")
-    .max(64, "Lo SKU non può superare 64 caratteri"),
+  sku: createBusinessCodeSchema({
+    maxLength: MAX_PRODUCT_SKU_LENGTH,
+    pattern: PRODUCT_CODE_PATTERN,
+    requiredMessage: "Lo SKU è obbligatorio",
+    invalidMessage: "Formato SKU non valido",
+  }),
   ean13: z
     .string()
     .regex(/^\d{13}$/, "L'EAN-13 deve contenere 13 cifre")
@@ -178,11 +183,12 @@ export const productVariantDetailParamsSchema = z.object({
 const productBaseShape = {
   type: productTypeSchema,
   status: productStatusSchema,
-  reference: z
-    .string()
-    .trim()
-    .min(1, "Il riferimento è obbligatorio")
-    .max(64, "Il riferimento non può superare 64 caratteri"),
+  reference: createBusinessCodeSchema({
+    maxLength: MAX_PRODUCT_REFERENCE_LENGTH,
+    pattern: PRODUCT_CODE_PATTERN,
+    requiredMessage: "Il riferimento è obbligatorio",
+    invalidMessage: "Formato del riferimento prodotto non valido",
+  }),
   availableForOrder: z.boolean(),
   ecotax: unitAmountOptionalSchema,
   packStockType: productPackStockTypeSchema,
