@@ -90,7 +90,13 @@ export const createCategorySchema = categoryBaseSchema
     },
   );
 
-export const updateCategorySchema = categoryBaseSchema.partial().strict();
+export const updateCategorySchema = categoryBaseSchema
+  .omit({ parentId: true })
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Specificare almeno un campo da aggiornare",
+  });
 
 // ============================================================================
 // CATEGORY OPERATIONS

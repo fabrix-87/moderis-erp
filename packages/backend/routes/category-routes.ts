@@ -1,4 +1,4 @@
-import { getAllCategories, getCategoryById } from "@/controllers/category-controller";
+import { createCategory, getAllCategories, getCategoryById, updateCategory } from "@/controllers/category-controller";
 import { createHonoApp } from "@/lib/hono-app";
 import { authorize } from "@/middleware/auth-middleware";
 import { requireTenantScope } from "@/middleware/tenant-scope-middleware";
@@ -44,7 +44,7 @@ categoryRoutes.post(
   authorize(["category:create", "category:manage"]),
   requireTenantScope,
   validateCreateCategory,
-  //createCategory,
+  createCategory,
 );
 
 /**
@@ -59,7 +59,7 @@ categoryRoutes.put(
   requireTenantScope,
   validateCategoryId,
   validateUpdateCategory,
-  //updateCategory,
+  updateCategory,
 );
 
 /**

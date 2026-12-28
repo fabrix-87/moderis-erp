@@ -87,7 +87,7 @@ export async function listProducts(
     coverThumbnailUrl: true,
     manufacturerId: true,
     manufacturer: {
-      select: { id: true, name: true },
+      select: { id: true, code: true, name: true },
     },
     translations: {
       where: { tenantId },

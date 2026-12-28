@@ -1,6 +1,4 @@
 // services/server/lead.ts
-
-import { ActionResult, withAuth } from "@/lib/server/action";
 import { serverApi } from "@/lib/server/api";
 import type { ApiResponse } from "@/types/api";
 import {
@@ -82,49 +80,68 @@ export async function getLeadActivitiesServer(leadId: number): Promise<ApiRespon
 // ============================================================================
 
 export async function createLeadServer(data: CreateLeadFormInput): Promise<ApiResponse<Lead>> {
-  return serverApi.post<ApiResponse<Lead>>("/leads", data, { unwrapData: false });
+  return serverApi.post<ApiResponse<Lead>>("/leads", data, {
+    unwrapData: false,
+    tags: [LEAD_TAGS.list],
+  });
 }
 
 export async function updateLeadServer(
   id: string,
   data: UpdateLeadFormInput,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.put<ApiResponse<Lead>>(`/leads/${id}`, data);
+  return serverApi.put<ApiResponse<Lead>>(`/leads/${id}`, data, {
+    tags: [LEAD_TAGS.detail(id)],
+  });
 }
 
 export async function updateLeadStatusServer(
   id: string,
   data: UpdateLeadStatusInput,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/status`, data);
+  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/status`, data, {
+    tags: [LEAD_TAGS.detail(id)],
+  });
 }
 
 export async function updateLeadScoreServer(
   id: string,
   data: UpdateLeadScoreFormInput,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/score`, data);
+  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/score`, data, {
+    tags: [LEAD_TAGS.detail(id)],
+  });
 }
 
 export async function qualifyLeadServer(
   id: string,
   data: QualifyLeadFormInput,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/qualify`, data);
+  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/qualify`, data, {
+    tags: [LEAD_TAGS.detail(id)],
+  });
 }
 
 export async function convertLeadServer(
   id: string,
   data: ConvertLeadFormInput,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.post<ApiResponse<Lead>>(`/leads/${id}/convert`, data);
+  return serverApi.post<ApiResponse<Lead>>(`/leads/${id}/convert`, data, {
+    tags: [LEAD_TAGS.detail(id)],
+  });
 }
 
 export async function assignLeadServer(
   id: string,
   assignedUserId: string,
 ): Promise<ApiResponse<Lead>> {
-  return serverApi.patch<ApiResponse<Lead>>(`/leads/${id}/assign`, { assignedUserId });
+  return serverApi.patch<ApiResponse<Lead>>(
+    `/leads/${id}/assign`,
+    { assignedUserId },
+    {
+      tags: [LEAD_TAGS.detail(id)],
+    },
+  );
 }
 
 export async function bulkAssignLeadsServer(
@@ -140,5 +157,7 @@ export async function bulkUpdateLeadStatusServer(
 }
 
 export async function deleteLeadServer(id: string): Promise<ApiResponse<null>> {
-  return serverApi.delete<ApiResponse<null>>(`/leads/${id}`);
+  return serverApi.delete<ApiResponse<null>>(`/leads/${id}`, {
+    tags: [LEAD_TAGS.list],
+  });
 }

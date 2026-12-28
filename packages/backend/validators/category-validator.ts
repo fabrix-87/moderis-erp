@@ -9,4 +9,4 @@ import {
 export const validateCategoryQuery = validateQuery(categoryQuerySchema, "Category query");
 export const validateCategoryId = validateParams(categoryIdParamSchema, "Category ID");
 export const validateCreateCategory = validateBody(createCategorySchema, "Category creation");
-export const validateUpdateCategory = validateBody(updateCategorySchema, "Category creation");
+export const validateUpdateCategory = validateBody(updateCategorySchema, "Category update");

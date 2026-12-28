@@ -86,6 +86,7 @@ function categoryTranslationsSelect(languageId?: number) {
 export function categorySelect(languageId?: number) {
   return {
     id: true,
+    code: true,
     parentId: true,
     active: true,
     position: true,
@@ -102,5 +103,7 @@ export function categorySelect(languageId?: number) {
         translations: categoryTranslationsSelect(languageId),
       },
     },
+    createdAt: true,
+    updatedAt: true,
   } satisfies Prisma.CategorySelect;
 }

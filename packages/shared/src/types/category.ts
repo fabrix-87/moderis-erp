@@ -32,13 +32,14 @@ import {
  */
 export type Category = {
   id: string;
+  code: string;
   parentId: string | null;
-  parent: Category | null;
-  childrens: Category[];
   active: boolean;
   position: number;
   translations: CategoryTranslation[];
-  products: Product[];
+  parent?: Category;
+  childrens?: Category[];
+  products?: Product[];
   createdAt: Date;
   updatedAt: Date;
 };
@@ -48,14 +49,13 @@ export type Category = {
  */
 export type CategoryTranslation = {
   languageId: number;
-  language: Language;
   name: string;
   slug: string | null;
   description: string | null;
   metaTitle: string | null;
   metaDescription: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 };
 
 /** Localized category fields returned in the product category list. */
@@ -114,16 +114,16 @@ export type CategoryTranslationParam = z.infer<typeof categoryTranslationParamSc
  * Category list item (simplified)
  */
 export type CategoryListItem = {
-  id: number;
-  code: string | null;
-  name: string; // from translation
-  slug: string | null;
-  parentId: number | null;
-  level: number;
-  position: number;
+  id: string;
+  code: string;
+  parentId: string | null;
   active: boolean;
-  productCount: number;
-  childrenCount: number;
+  position: number;
+  translations: CategoryTranslation[];
+  parent: { id: string, translations: CategoryTranslation[]} | null;
+  children: { id: string; translations: CategoryTranslation[] }[];
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 /**

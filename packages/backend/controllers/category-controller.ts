@@ -1,23 +1,24 @@
 import { prisma } from "@/config/prisma-config";
-import {
-  buildCategoryListWhere,
-  categorySelect,
-} from "@/helpers/category-helper";
+import { buildCategoryListWhere, categorySelect } from "@/helpers/category-helper";
 import {
   getRequiredLanguageId,
   getRequiredTenantId,
+  getValidatedBody,
   getValidatedParams,
   getValidatedQuery,
 } from "@/helpers/validated-context";
 import type { AppBindings } from "@/lib/hono-app";
 import { NotFoundError } from "@/utils/app-error-utils";
-import { sendPaginatedResponse, sendSuccess } from "@/utils/response-utils";
+import { sendCreated, sendPaginatedResponse, sendSuccess } from "@/utils/response-utils";
 import {
   type CategoryIdParam,
   DEFAULT_LANGUAGE_ID,
   resolveTranslation,
   type CategoryQueryInput,
+  CreateCategoryInput,
+  UpdateCategoryInput,
 } from "@mini-erp/shared";
+import { createCategory as createCategoryService } from "../services/category";
 import type { Context } from "hono";
 
 /**
@@ -82,4 +83,57 @@ export const getCategoryById = async (c: Context<AppBindings>): Promise<Response
     ...category,
     translation: resolveTranslation(category.translations, languageId, DEFAULT_LANGUAGE_ID),
   });
+};
+
+/**
+ * @route   POST /api/categories
+ * @desc    Creates a new category for the current tenant, including
+ *          its translations and optional parent category.
+ * @access  Protected - (category:create, category:manage).
+ */
+export const createCategory = async (c: Context<AppBindings>): Promise<Response> => {
+  const tenantId = getRequiredTenantId(c);
+  const data = getValidatedBody<CreateCategoryInput>(c);
+
+  const category = await createCategoryService(tenantId, data);
+
+  return sendCreated(c, category, "Category created");
+};
+
+/**
+ * @route   PUT /api/categories/:id
+ * @desc    Updates an existing category and its translations
+ *          within the current tenant.
+ * @access  Protected - (category:update, category:manage).
+ */
+export const updateCategory = async (c: Context<AppBindings>): Promise<Response> => {
+  const tenantId = getRequiredTenantId(c);
+  const { id } = getValidatedParams<CategoryIdParam>(c);
+  const { translations, ...data } = getValidatedBody<UpdateCategoryInput>(c);
+
+  const category = await prisma.category.update({
+    where: { tenantId, id },
+    data: {
+      ...data,
+      translations: translations
+        ? {
+            upsert: translations.map(({ languageId, ...translation }) => ({
+              where: {
+                categoryId_languageId: {
+                  categoryId: id,
+                  languageId,
+                },
+              },
+              create: {
+                languageId,
+                ...translation,
+              },
+              update: translation,
+            })),
+          }
+        : undefined,
+    },
+  });
+
+  return sendSuccess(c, category, { message: "Category updated" });
 };
